@@ -8,56 +8,78 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .steps { margin: 0; padding-left: 22px; }
+    .steps li { margin-bottom: 10px; }
+    .steps strong { color: #002D72; }
+  </style>
 </head>
 <body>
   <main class="container">
 
     <!-- 1. Institutional Banner -->
     <header class="banner">
-      <p class="overline">OFFICE OF MATERIAL REQUISITIONS &amp; GARMENT COMPLIANCE</p>
       <h1>Wyman School of Auxiliary &amp; Arcane Affairs</h1>
-      <p class="subheader">Division of Auxiliary Apparel &amp; Departmental Issuance — Baltimore, MD</p>
-      <p class="intro">Standard-issue apparel of the School's institutes, offices, and departments. Garments are made available to faculty, students, staff, and affiliates of good standing.</p>
-      <div class="notice">
-        <strong>ADMINISTRATIVE NOTICE 2026-B:</strong> Standard-issue departmental garments are produced strictly on an à la carte basis. No physical inventory is maintained on campus. All requisitions are processed asynchronously via blind drop protocol.
-      </div>
+      <p class="intro">Standard-issue apparel of the School's institutes, offices, and departments. Garments are made available to faculty, students, staff, affiliates, and members of the general public in good standing.</p>
     </header>
 
     <!-- 2. Catalog -->
     <section class="section">
-      <h2>Approved Departmental Designs</h2>
+      <h2>Departmental Designs</h2>
       <div class="catalog">
         <article class="card">
-          <img src="assets/req-01.svg" alt="REQ-01 design: Office of Non-Euclidean Banana Affairs">
+          <img src="assets/1795815723521_image.png" alt="REQ-CUSTOM design: Custom Departmental Designation">
+          <p class="req">REQ-CUSTOM</p>
+          <h3>Custom Departmental Designation</h3>
+          <p class="price">Custom Issue: $30</p>
+        </article>
+        <article class="card">
+          <img src="assets/1795815599060_image.png" alt="REQ-01 design: Office of Non-Euclidean Banana Affairs">
           <p class="req">REQ-01</p>
           <h3>Office of Non-Euclidean Banana Affairs</h3>
           <p class="price">Standard Issue: $25</p>
         </article>
         <article class="card">
-          <img src="assets/req-02.svg" alt="REQ-02 design: Institute of Advanced Hippopotamus Studies">
+          <img src="assets/1795815590243_image.png" alt="REQ-02 design: Institute of Advanced Hippopotamus Studies">
           <p class="req">REQ-02</p>
           <h3>Institute of Advanced Hippopotamus Studies</h3>
           <p class="price">Standard Issue: $25</p>
         </article>
         <article class="card">
-          <img src="assets/req-03.svg" alt="REQ-03 design: Institute of Parmesan &amp; Grating Sciences">
+          <img src="assets/1795815579103_image.png" alt="REQ-03 design: Institute of Parmesan &amp; Grating Sciences">
           <p class="req">REQ-03</p>
           <h3>Institute of Parmesan &amp; Grating Sciences</h3>
           <p class="price">Standard Issue: $25</p>
         </article>
         <article class="card">
-          <img src="assets/req-04.svg" alt="REQ-04 design: Office of Toad Venom Distribution">
+          <img src="assets/1795815617099_image.png" alt="REQ-04 design: Department of Applied Sapphism">
           <p class="req">REQ-04</p>
-          <h3>Office of Toad Venom Distribution</h3>
+          <h3>Department of Applied Sapphism</h3>
           <p class="price">Standard Issue: $25</p>
         </article>
         <article class="card">
-          <img src="assets/req-custom.svg" alt="REQ-CUSTOM design: Custom Departmental Designation">
-          <p class="req">REQ-CUSTOM</p>
-          <h3>Custom Departmental Designation</h3>
-          <p class="price">Custom Issue: $30</p>
+          <img src="assets/1795815628636_image.png" alt="REQ-05 design: Institute of Global Pathogen Dissemination">
+          <p class="req">REQ-05</p>
+          <h3>Institute of Global Pathogen Dissemination</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/1795815639127_image.png" alt="REQ-06 design: Center for Advanced Potato Development">
+          <p class="req">REQ-06</p>
+          <h3>Center for Advanced Potato Development</h3>
+          <p class="price">Standard Issue: $25</p>
         </article>
       </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section">
+      <h2>How It Works</h2>
+      <ol class="steps">
+        <li><strong>Submit a requisition.</strong> Complete the form below with your email address, garment designation, and size.</li>
+        <li><strong>Await settlement instructions.</strong> You will receive an email instructing you how to remit payment.</li>
+        <li><strong>Retrieve your garment.</strong> Once payment is verified and your garment is fabricated, it is placed at a dead-drop location on campus. Photographic evidence and retrieval coordinates are sent to your email.</li>
+      </ol>
     </section>
 
     <!-- 3. Requisition Form -->
@@ -75,11 +97,13 @@
             <label for="designation">Garment Designation</label>
             <select id="designation" name="designation" required>
               <option value="" disabled selected>— Select designation —</option>
+              <option value="REQ-CUSTOM: Custom Institutional Title ($30)" data-price="30" data-custom="true">REQ-CUSTOM: Custom Institutional Title ($30)</option>
               <option value="REQ-01: Office of Non-Euclidean Banana Affairs ($25)" data-price="25">REQ-01: Office of Non-Euclidean Banana Affairs ($25)</option>
               <option value="REQ-02: Institute of Advanced Hippopotamus Studies ($25)" data-price="25">REQ-02: Institute of Advanced Hippopotamus Studies ($25)</option>
               <option value="REQ-03: Institute of Parmesan &amp; Grating Sciences ($25)" data-price="25">REQ-03: Institute of Parmesan &amp; Grating Sciences ($25)</option>
-              <option value="REQ-04: Office of Toad Venom Distribution ($25)" data-price="25">REQ-04: Office of Toad Venom Distribution ($25)</option>
-              <option value="REQ-CUSTOM: Custom Institutional Title ($30)" data-price="30" data-custom="true">REQ-CUSTOM: Custom Institutional Title ($30)</option>
+              <option value="REQ-04: Department of Applied Sapphism ($25)" data-price="25">REQ-04: Department of Applied Sapphism ($25)</option>
+              <option value="REQ-05: Institute of Global Pathogen Dissemination ($25)" data-price="25">REQ-05: Institute of Global Pathogen Dissemination ($25)</option>
+              <option value="REQ-06: Center for Advanced Potato Development ($25)" data-price="25">REQ-06: Center for Advanced Potato Development ($25)</option>
             </select>
           </div>
 
@@ -141,7 +165,7 @@
 
     <!-- 6. Footer -->
     <footer class="footer">
-      Wyman School of Auxiliary &amp; Arcane Affairs • Office of Material Requisitions • Not affiliated with any accredited governing body.
+      Wyman School of Auxiliary &amp; Arcane Affairs • Not affiliated with any accredited governing body.
     </footer>
 
   </main>
