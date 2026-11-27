@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wyman School — Departmental Apparel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+
+    <!-- 1. Institutional Banner -->
+    <header class="banner">
+      <p class="overline">OFFICE OF MATERIAL REQUISITIONS &amp; GARMENT COMPLIANCE</p>
+      <h1>Wyman School of Auxiliary &amp; Arcane Affairs</h1>
+      <p class="subheader">Division of Auxiliary Apparel &amp; Departmental Issuance — Baltimore, MD</p>
+      <p class="intro">Standard-issue apparel of the School's institutes, offices, and departments. Garments are made available to faculty, students, staff, and affiliates of good standing.</p>
+      <div class="notice">
+        <strong>ADMINISTRATIVE NOTICE 2026-B:</strong> Standard-issue departmental garments are produced strictly on an à la carte basis. No physical inventory is maintained on campus. All requisitions are processed asynchronously via blind drop protocol.
+      </div>
+    </header>
+
+    <!-- 2. Catalog -->
+    <section class="section">
+      <h2>Approved Departmental Designs</h2>
+      <div class="catalog">
+        <article class="card">
+          <img src="assets/req-01.svg" alt="REQ-01 design: Office of Non-Euclidean Banana Affairs">
+          <p class="req">REQ-01</p>
+          <h3>Office of Non-Euclidean Banana Affairs</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/req-02.svg" alt="REQ-02 design: Institute of Advanced Hippopotamus Studies">
+          <p class="req">REQ-02</p>
+          <h3>Institute of Advanced Hippopotamus Studies</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/req-03.svg" alt="REQ-03 design: Institute of Parmesan &amp; Grating Sciences">
+          <p class="req">REQ-03</p>
+          <h3>Institute of Parmesan &amp; Grating Sciences</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/req-04.svg" alt="REQ-04 design: Office of Toad Venom Distribution">
+          <p class="req">REQ-04</p>
+          <h3>Office of Toad Venom Distribution</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/req-custom.svg" alt="REQ-CUSTOM design: Custom Departmental Designation">
+          <p class="req">REQ-CUSTOM</p>
+          <h3>Custom Departmental Designation</h3>
+          <p class="price">Custom Issue: $30</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Requisition Form -->
+    <section class="section" id="requisition">
+      <h2>Garment Requisition Form</h2>
+      <div class="form-box" id="form-box">
+        <form id="req-form" action="https://formspree.io/f/xrpqvbrl" method="POST" novalidate>
+          <div class="field">
+            <label for="email">Recipient Email Address</label>
+            <input type="email" id="email" name="email" required>
+            <p class="helper">Used strictly for payment verification and dead-drop retrieval coordinates.</p>
+          </div>
+
+          <div class="field">
+            <label for="designation">Garment Designation</label>
+            <select id="designation" name="designation" required>
+              <option value="" disabled selected>— Select designation —</option>
+              <option value="REQ-01: Office of Non-Euclidean Banana Affairs ($25)" data-price="25">REQ-01: Office of Non-Euclidean Banana Affairs ($25)</option>
+              <option value="REQ-02: Institute of Advanced Hippopotamus Studies ($25)" data-price="25">REQ-02: Institute of Advanced Hippopotamus Studies ($25)</option>
+              <option value="REQ-03: Institute of Parmesan &amp; Grating Sciences ($25)" data-price="25">REQ-03: Institute of Parmesan &amp; Grating Sciences ($25)</option>
+              <option value="REQ-04: Office of Toad Venom Distribution ($25)" data-price="25">REQ-04: Office of Toad Venom Distribution ($25)</option>
+              <option value="REQ-CUSTOM: Custom Institutional Title ($30)" data-price="30" data-custom="true">REQ-CUSTOM: Custom Institutional Title ($30)</option>
+            </select>
+          </div>
+
+          <div class="field" id="custom-field" hidden>
+            <label for="custom_title">Custom Departmental Title</label>
+            <input type="text" id="custom_title" name="custom_title" maxlength="45">
+            <p class="counter" id="counter">0 / 45 characters</p>
+            <p class="helper">Typeset verbatim beneath the main wordmark. No proofs will be issued prior to fabrication. The Office reserves the right to reject submissions that compromise operational security.</p>
+          </div>
+
+          <div class="field">
+            <label for="size">Garment Size</label>
+            <select id="size" name="size" required>
+              <option value="" disabled selected>— Select size —</option>
+              <option>Small (S)</option>
+              <option>Medium (M)</option>
+              <option>Large (L)</option>
+              <option>X-Large (XL)</option>
+              <option>2X-Large (2XL)</option>
+            </select>
+            <p class="helper">Standard unisex heavyweight cotton crewneck tee.</p>
+          </div>
+
+          <input type="hidden" name="total" id="total-input" value="">
+
+          <p class="total" id="total">Total Due: $25.00</p>
+          <p class="error" id="form-error" role="alert" hidden></p>
+
+          <button type="submit" id="submit-btn">SUBMIT REQUISITION</button>
+        </form>
+      </div>
+
+      <!-- 4. Confirmation -->
+      <div class="form-box confirmation" id="confirmation" hidden>
+        <h3>REQUISITION LOGGED — AWAITING SETTLEMENT</h3>
+        <p>Your garment request has been recorded. Fabrication will <strong>not</strong> commence until exact settlement is received.</p>
+        <p><strong>Step 1:</strong> Transmit exact total (<code id="confirm-total">$25.00</code>) via Venmo to <strong><code>@TBD</code></strong>.</p>
+        <p><strong>Step 2:</strong> In the Venmo payment note, enter <strong>only</strong> the prefix of your email address (everything before the <code>@</code>) or a single random emoji. <strong>Do not include university names, department titles, or the word "shirt."</strong></p>
+        <p><strong>Step 3:</strong> Upon payment verification and fabrication (typically 5–7 business days), your garment will be deployed to a secure campus location. Photographic evidence and retrieval coordinates will be transmitted to your email.</p>
+      </div>
+    </section>
+
+    <!-- 5. FAQ -->
+    <section class="section">
+      <h2>Standard Operating Procedures</h2>
+      <dl class="faq">
+        <dt>Q: Why can I not pay in cash or pick up my garment in person?</dt>
+        <dd>A: To preserve institutional neutrality and protect administrative personnel from unnecessary questioning, all transfers are conducted via asynchronous dead drops.</dd>
+        <dt>Q: Where are garments deployed?</dt>
+        <dd>A: Unmarked weather-resistant polymailers are placed in low-surveillance academic locations across campus—typically within library stacks, unsecured academic building alcoves, or exterior courtyard fixtures.</dd>
+        <dt>Q: What happens if someone else takes my package from the drop site?</dt>
+        <dd>A: Once photographic proof of deployment and coordinates are dispatched to your email, custody transfers to the recipient. Prompt retrieval is advised.</dd>
+        <dt>Q: Can I request a custom school, office, institute, or bureau?</dt>
+        <dd>A: Yes. Select <code>REQ-CUSTOM</code> above. All custom titles are formatted to match official typographic hierarchy (<code>INSTITUTE of ...</code>, <code>OFFICE of ...</code>, <code>DEPARTMENT of ...</code>).</dd>
+        <dt>Q: Are refunds or exchanges permitted?</dt>
+        <dd>A: No. All requisitions are final upon fabrication.</dd>
+      </dl>
+    </section>
+
+    <!-- 6. Footer -->
+    <footer class="footer">
+      Wyman School of Auxiliary &amp; Arcane Affairs • Office of Material Requisitions • Not affiliated with any accredited governing body.
+    </footer>
+
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
