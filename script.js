@@ -11,6 +11,19 @@
   var formBox = document.getElementById('form-box');
   var confirmation = document.getElementById('confirmation');
   var confirmTotal = document.getElementById('confirm-total');
+  var orderInput = document.getElementById('order-input');
+  var subjectInput = document.getElementById('subject-input');
+  var confirmOrder = document.getElementById('confirm-order');
+  var confirmOrder2 = document.getElementById('confirm-order-2');
+
+  function makeOrderNumber() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var buf = new Uint32Array(6);
+    window.crypto.getRandomValues(buf);
+    var out = '';
+    for (var i = 0; i < buf.length; i++) out += chars[buf[i] % chars.length];
+    return 'R-' + out;
+  }
 
   var MAX = 45;
 
@@ -68,6 +81,10 @@
       return;
     }
 
+    var order = makeOrderNumber();
+    orderInput.value = order;
+    subjectInput.value = 'Requisition ' + order + ' (' + totalInput.value + ')';
+
     submitBtn.disabled = true;
     submitBtn.textContent = 'PROCESSING…';
 
@@ -79,6 +96,8 @@
       .then(function (res) {
         if (!res.ok) throw new Error('Submission failed');
         confirmTotal.textContent = totalInput.value;
+        confirmOrder.textContent = order;
+        confirmOrder2.textContent = order;
         formBox.hidden = true;
         confirmation.hidden = false;
         confirmation.scrollIntoView({ block: 'start' });
