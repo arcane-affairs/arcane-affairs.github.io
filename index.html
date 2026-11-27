@@ -12,6 +12,7 @@
     .steps { margin: 0; padding-left: 22px; }
     .steps li { margin-bottom: 10px; }
     .steps strong { color: #002D72; }
+    .order-no { font-family: "Libre Baskerville", Georgia, serif; font-size: 19px; font-weight: 700; color: #002D72; background: #FFFFFF; border: 1px dashed #002D72; padding: 12px 16px; display: inline-block; }
   </style>
 </head>
 <body>
@@ -34,39 +35,63 @@
           <p class="price">Custom Issue: $32</p>
         </article>
         <article class="card">
-          <img src="assets/1795815599060_image.png" alt="REQ-01 design: Office of Non-Euclidean Banana Affairs">
+          <img src="assets/1795815590243_image.png" alt="REQ-01 design: Institute of Advanced Hippopotamus Studies">
           <p class="req">REQ-01</p>
-          <h3>Office of Non-Euclidean Banana Affairs</h3>
-          <p class="price">Standard Issue: $25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795815590243_image.png" alt="REQ-02 design: Institute of Advanced Hippopotamus Studies">
-          <p class="req">REQ-02</p>
           <h3>Institute of Advanced Hippopotamus Studies</h3>
           <p class="price">Standard Issue: $25</p>
         </article>
         <article class="card">
-          <img src="assets/1795815579103_image.png" alt="REQ-03 design: Institute of Parmesan &amp; Grating Sciences">
+          <img src="assets/1795817441300_image.png" alt="REQ-02 design: Office of Intergalactic Affairs">
+          <p class="req">REQ-02</p>
+          <h3>Office of Intergalactic Affairs</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/1795815639127_image.png" alt="REQ-03 design: Center for Advanced Potato Development">
           <p class="req">REQ-03</p>
-          <h3>Institute of Parmesan &amp; Grating Sciences</h3>
+          <h3>Center for Advanced Potato Development</h3>
           <p class="price">Standard Issue: $25</p>
         </article>
         <article class="card">
-          <img src="assets/1795815617099_image.png" alt="REQ-04 design: Department of Applied Sapphism">
+          <img src="assets/1795815628636_image.png" alt="REQ-04 design: Institute of Global Pathogen Dissemination">
           <p class="req">REQ-04</p>
-          <h3>Department of Applied Sapphism</h3>
-          <p class="price">Standard Issue: $25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795815628636_image.png" alt="REQ-05 design: Institute of Global Pathogen Dissemination">
-          <p class="req">REQ-05</p>
           <h3>Institute of Global Pathogen Dissemination</h3>
           <p class="price">Standard Issue: $25</p>
         </article>
         <article class="card">
-          <img src="assets/1795815639127_image.png" alt="REQ-06 design: Center for Advanced Potato Development">
+          <img src="assets/1795817376975_image.png" alt="REQ-05 design: Center for Neonatal Geroscience">
+          <p class="req">REQ-05</p>
+          <h3>Center for Neonatal Geroscience</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/1795817435198_image.png" alt="REQ-06 design: Office of Undergraduate ChatGPT Detection">
           <p class="req">REQ-06</p>
-          <h3>Center for Advanced Potato Development</h3>
+          <h3>Office of Undergraduate ChatGPT Detection</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/1795815579103_image.png" alt="REQ-07 design: Institute of Parmesan &amp; Grating Sciences">
+          <p class="req">REQ-07</p>
+          <h3>Institute of Parmesan &amp; Grating Sciences</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/1795815599060_image.png" alt="REQ-08 design: Office of Non-Euclidean Banana Affairs">
+          <p class="req">REQ-08</p>
+          <h3>Office of Non-Euclidean Banana Affairs</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/1795817511330_image.png" alt="REQ-09 design: Interdimensional Studies">
+          <p class="req">REQ-09</p>
+          <h3>Interdimensional Studies</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/1795817457095_image.png" alt="REQ-10 design: Department of Hyperspace Exploration">
+          <p class="req">REQ-10</p>
+          <h3>Department of Hyperspace Exploration</h3>
           <p class="price">Standard Issue: $25</p>
         </article>
       </div>
@@ -76,8 +101,8 @@
     <section class="section">
       <h2>How It Works</h2>
       <ol class="steps">
-        <li><strong>Submit a requisition.</strong> Complete the form below with your email address, garment designation, and size.</li>
-        <li><strong>Await settlement instructions.</strong> You will receive an email instructing you how to remit payment.</li>
+        <li><strong>Submit a requisition.</strong> Complete the form below with your email address, garment designation, and size. You will be issued a requisition number. Retain it.</li>
+        <li><strong>Await settlement instructions.</strong> You will receive an email instructing you how to remit payment. Your requisition number serves as the payment reference.</li>
         <li><strong>Retrieve your garment.</strong> Once payment is verified and your garment is fabricated, it is placed at a dead-drop location on campus. Photographic evidence and retrieval coordinates are sent to your email.</li>
       </ol>
     </section>
@@ -98,12 +123,16 @@
             <select id="designation" name="designation" required>
               <option value="" disabled selected>— Select designation —</option>
               <option value="REQ-CUSTOM: Custom Institutional Title ($32)" data-price="32" data-custom="true">REQ-CUSTOM: Custom Institutional Title ($32)</option>
-              <option value="REQ-01: Office of Non-Euclidean Banana Affairs ($25)" data-price="25">REQ-01: Office of Non-Euclidean Banana Affairs ($25)</option>
-              <option value="REQ-02: Institute of Advanced Hippopotamus Studies ($25)" data-price="25">REQ-02: Institute of Advanced Hippopotamus Studies ($25)</option>
-              <option value="REQ-03: Institute of Parmesan &amp; Grating Sciences ($25)" data-price="25">REQ-03: Institute of Parmesan &amp; Grating Sciences ($25)</option>
-              <option value="REQ-04: Department of Applied Sapphism ($25)" data-price="25">REQ-04: Department of Applied Sapphism ($25)</option>
-              <option value="REQ-05: Institute of Global Pathogen Dissemination ($25)" data-price="25">REQ-05: Institute of Global Pathogen Dissemination ($25)</option>
-              <option value="REQ-06: Center for Advanced Potato Development ($25)" data-price="25">REQ-06: Center for Advanced Potato Development ($25)</option>
+              <option value="REQ-01: Institute of Advanced Hippopotamus Studies ($25)" data-price="25">REQ-01: Institute of Advanced Hippopotamus Studies ($25)</option>
+              <option value="REQ-02: Office of Intergalactic Affairs ($25)" data-price="25">REQ-02: Office of Intergalactic Affairs ($25)</option>
+              <option value="REQ-03: Center for Advanced Potato Development ($25)" data-price="25">REQ-03: Center for Advanced Potato Development ($25)</option>
+              <option value="REQ-04: Institute of Global Pathogen Dissemination ($25)" data-price="25">REQ-04: Institute of Global Pathogen Dissemination ($25)</option>
+              <option value="REQ-05: Center for Neonatal Geroscience ($25)" data-price="25">REQ-05: Center for Neonatal Geroscience ($25)</option>
+              <option value="REQ-06: Office of Undergraduate ChatGPT Detection ($25)" data-price="25">REQ-06: Office of Undergraduate ChatGPT Detection ($25)</option>
+              <option value="REQ-07: Institute of Parmesan &amp; Grating Sciences ($25)" data-price="25">REQ-07: Institute of Parmesan &amp; Grating Sciences ($25)</option>
+              <option value="REQ-08: Office of Non-Euclidean Banana Affairs ($25)" data-price="25">REQ-08: Office of Non-Euclidean Banana Affairs ($25)</option>
+              <option value="REQ-09: Interdimensional Studies ($25)" data-price="25">REQ-09: Interdimensional Studies ($25)</option>
+              <option value="REQ-10: Department of Hyperspace Exploration ($25)" data-price="25">REQ-10: Department of Hyperspace Exploration ($25)</option>
             </select>
           </div>
 
@@ -128,6 +157,8 @@
           </div>
 
           <input type="hidden" name="total" id="total-input" value="">
+          <input type="hidden" name="order_number" id="order-input" value="">
+          <input type="hidden" name="_subject" id="subject-input" value="">
 
           <p class="total" id="total">Total Due: $25.00</p>
           <p class="error" id="form-error" role="alert" hidden></p>
@@ -140,8 +171,10 @@
       <div class="form-box confirmation" id="confirmation" hidden>
         <h3>REQUISITION LOGGED — AWAITING SETTLEMENT</h3>
         <p>Your garment request has been recorded. Fabrication will <strong>not</strong> commence until exact settlement is received.</p>
+        <p class="order-no">Requisition Number: <span id="confirm-order">—</span></p>
+        <p><strong>Retain this number.</strong> It is required to match your payment to your requisition and will not be reissued.</p>
         <p><strong>Step 1:</strong> Transmit exact total (<code id="confirm-total">$25.00</code>) via Venmo to <strong><code>@TBD</code></strong>.</p>
-        <p><strong>Step 2:</strong> In the Venmo payment note, enter <strong>only</strong> the prefix of your email address (everything before the <code>@</code>) or a single random emoji. <strong>Do not include university names, department titles, or the word "shirt."</strong></p>
+        <p><strong>Step 2:</strong> In the Venmo payment note, enter <strong>only</strong> your requisition number (<code id="confirm-order-2">—</code>). <strong>Do not include university names, department titles, or the word "shirt."</strong></p>
         <p><strong>Step 3:</strong> Upon payment verification and fabrication (typically 5–7 business days), your garment will be deployed to a secure campus location. Photographic evidence and retrieval coordinates will be transmitted to your email.</p>
       </div>
     </section>
