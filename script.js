@@ -27,6 +27,73 @@
 
   var MAX = 45;
 
+  // ---- Promo codes ----
+  var CODES = { 'CPCR': 0.20, 'PENIS': 0.50 };
+  var discount = 0, activeCode = '';
+  var promoInput = document.getElementById('promo');
+  var promoBtn = document.getElementById('promo-btn');
+  var promoMsg = document.getElementById('promo-msg');
+  var promoCodeInput = document.getElementById('promo-code-input');
+  var discountInput = document.getElementById('discount-input');
+
+  function money(n, forceCents) {
+    return (forceCents || n % 1 !== 0) ? '$' + n.toFixed(2) : '$' + n;
+  }
+  function discounted(n) { return Math.round(n * (1 - discount) * 100) / 100; }
+
+  // remember list prices on catalog cards and dropdown options
+  var priceEls = Array.prototype.slice.call(document.querySelectorAll('.card .price'));
+  priceEls.forEach(function (el) {
+    var m = el.textContent.match(/^(.*?)\$(\d+(?:\.\d+)?)\s*$/);
+    if (!m) return;
+    el.dataset.label = m[1]; el.dataset.base = m[2];
+  });
+  var optEls = Array.prototype.slice.call(designation.options).filter(function (o) { return o.dataset.price; });
+  optEls.forEach(function (o) { o.dataset.text = o.textContent; });
+
+  function renderPrices() {
+    priceEls.forEach(function (el) {
+      if (!el.dataset.base) return;
+      var base = Number(el.dataset.base);
+      el.innerHTML = '';
+      el.appendChild(document.createTextNode(el.dataset.label));
+      if (discount) {
+        var old = document.createElement('span'); old.className = 'price-old'; old.textContent = money(base);
+        var neu = document.createElement('span'); neu.className = 'price-new'; neu.textContent = money(discounted(base));
+        el.appendChild(old); el.appendChild(neu);
+      } else {
+        el.appendChild(document.createTextNode(money(base)));
+      }
+    });
+    optEls.forEach(function (o) {
+      var base = Number(o.dataset.price);
+      o.textContent = discount ? o.dataset.text.replace(/\(\$[\d.]+\)\s*$/, '(' + money(discounted(base), true) + ')') : o.dataset.text;
+    });
+  }
+
+  function applyCode() {
+    var code = promoInput.value.trim().toUpperCase();
+    if (!code) return;
+    if (Object.prototype.hasOwnProperty.call(CODES, code)) {
+      discount = CODES[code]; activeCode = code;
+      promoMsg.textContent = 'Discount code ' + code + ' authorized: ' + Math.round(discount * 100) + '% off';
+      promoMsg.className = 'promo-msg ok';
+    } else {
+      discount = 0; activeCode = '';
+      promoMsg.textContent = 'Code not recognized by the Office.';
+      promoMsg.className = 'promo-msg bad';
+    }
+    promoMsg.hidden = false;
+    promoCodeInput.value = activeCode;
+    discountInput.value = discount ? Math.round(discount * 100) + '%' : '';
+    renderPrices();
+    update();
+  }
+  promoBtn.addEventListener('click', applyCode);
+  promoInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); applyCode(); }
+  });
+
   function currentPrice() {
     var opt = designation.options[designation.selectedIndex];
     return opt && opt.dataset.price ? Number(opt.dataset.price) : 25;
@@ -48,8 +115,17 @@
     if (!custom) customInput.value = '';
     updateCounter();
 
-    var total = formatTotal(currentPrice());
-    totalEl.textContent = 'Total Due: ' + total;
+    var base = currentPrice();
+    var total = formatTotal(discount ? discounted(base) : base);
+    totalEl.innerHTML = '';
+    totalEl.appendChild(document.createTextNode('Total Due: '));
+    if (discount) {
+      var old = document.createElement('span'); old.className = 'price-old'; old.textContent = formatTotal(base);
+      var neu = document.createElement('span'); neu.className = 'price-new'; neu.textContent = total;
+      totalEl.appendChild(old); totalEl.appendChild(neu);
+    } else {
+      totalEl.appendChild(document.createTextNode(total));
+    }
     totalInput.value = total;
   }
 
@@ -83,7 +159,7 @@
 
     var order = makeOrderNumber();
     orderInput.value = order;
-    subjectInput.value = 'Requisition ' + order + ' (' + totalInput.value + ')';
+    subjectInput.value = 'Requisition ' + order + ' (' + totalInput.value + (activeCode ? ', code ' + activeCode : '') + ')';
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'PROCESSING…';
