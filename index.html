@@ -18,6 +18,14 @@
     .banner { padding-bottom: 24px; margin-bottom: 36px; }
     .banner h1 { margin-bottom: 12px; }
     .intro { margin: 0; }
+    .promo-row { display: flex; gap: 8px; }
+    .promo-row input { flex: 1; }
+    .promo-row button { padding: 9px 18px; }
+    .promo-msg { margin: 6px 0 0; font-size: 13px; font-weight: 600; }
+    .promo-msg.ok { color: #002D72; }
+    .promo-msg.bad { color: #9A1C1C; }
+    .price-old { color: #8A8F98; text-decoration: line-through; margin-right: 6px; }
+    .price-new { color: #C8102E; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -161,6 +169,17 @@
             <p class="helper">Standard unisex heavyweight cotton crewneck tee.</p>
           </div>
 
+          <div class="field">
+            <label for="promo">Promo Code</label>
+            <div class="promo-row">
+              <input type="text" id="promo" autocomplete="off" spellcheck="false">
+              <button type="button" id="promo-btn">APPLY</button>
+            </div>
+            <p class="promo-msg" id="promo-msg" role="status" hidden></p>
+          </div>
+
+          <input type="hidden" name="promo_code" id="promo-code-input" value="">
+          <input type="hidden" name="discount" id="discount-input" value="">
           <input type="hidden" name="total" id="total-input" value="">
           <input type="hidden" name="order_number" id="order-input" value="">
           <input type="hidden" name="_subject" id="subject-input" value="">
