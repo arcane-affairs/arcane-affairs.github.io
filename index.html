@@ -6,7 +6,7 @@
   <title>Wyman School — Departmental Apparel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=EB+Garamond:ital,wght@0,500;1,400&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <style>
     .steps { margin: 0; padding-left: 22px; }
@@ -26,6 +26,9 @@
     .promo-msg.bad { color: #9A1C1C; }
     .price-old { color: #8A8F98; text-decoration: line-through; margin-right: 6px; }
     .price-new { color: #C8102E; font-weight: 700; }
+    .card-art { position: relative; border: 1px solid #D0D7DE; margin-bottom: 12px; line-height: 0; }
+    .card .card-art img { border: 0; margin: 0; }
+    .card-art svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body>
@@ -72,9 +75,12 @@
           <p class="price">Standard Issue: $25</p>
         </article>
         <article class="card">
-          <img src="assets/1795817457095_image.png" alt="REQ-05 design: Department of Hyperspace Exploration">
+          <div class="card-art">
+            <img src="assets/1795815590243_image.png" alt="REQ-05 design: Department of Feline Psychology">
+            <svg viewBox="0 0 1200 896" aria-hidden="true"><rect x="0" y="597" width="1200" height="299" fill="#FFFFFF"/><g fill="#051A44" font-family="'EB Garamond', Garamond, serif" font-weight="500" font-size="83.1" letter-spacing="3.3" text-anchor="middle"><text x="600" y="671">DEPARTMENT <tspan font-style="italic" font-weight="400" font-size="101.4" letter-spacing="0">of</tspan> <tspan dx="10">FELINE</tspan></text><text x="600" y="760">PSYCHOLOGY</text></g></svg>
+          </div>
           <p class="req">REQ-05</p>
-          <h3>Department of Hyperspace Exploration</h3>
+          <h3>Department of Feline Psychology</h3>
           <p class="price">Standard Issue: $25</p>
         </article>
         <article class="card">
@@ -105,6 +111,12 @@
           <img src="assets/1795817376975_image.png" alt="REQ-10 design: Center for Neonatal Geroscience">
           <p class="req">REQ-10</p>
           <h3>Center for Neonatal Geroscience</h3>
+          <p class="price">Standard Issue: $25</p>
+        </article>
+        <article class="card">
+          <img src="assets/1795817457095_image.png" alt="REQ-11 design: Department of Hyperspace Exploration">
+          <p class="req">REQ-11</p>
+          <h3>Department of Hyperspace Exploration</h3>
           <p class="price">Standard Issue: $25</p>
         </article>
       </div>
@@ -140,12 +152,13 @@
               <option value="REQ-02: Office of Intergalactic Affairs ($25)" data-price="25">REQ-02: Office of Intergalactic Affairs ($25)</option>
               <option value="REQ-03: Center for Advanced Potato Development ($25)" data-price="25">REQ-03: Center for Advanced Potato Development ($25)</option>
               <option value="REQ-04: Institute of Parmesan &amp; Grating Sciences ($25)" data-price="25">REQ-04: Institute of Parmesan &amp; Grating Sciences ($25)</option>
-              <option value="REQ-05: Department of Hyperspace Exploration ($25)" data-price="25">REQ-05: Department of Hyperspace Exploration ($25)</option>
+              <option value="REQ-05: Department of Feline Psychology ($25)" data-price="25">REQ-05: Department of Feline Psychology ($25)</option>
               <option value="REQ-06: Office of Undergraduate ChatGPT Detection ($25)" data-price="25">REQ-06: Office of Undergraduate ChatGPT Detection ($25)</option>
               <option value="REQ-07: Institute of Global Pathogen Dissemination ($25)" data-price="25">REQ-07: Institute of Global Pathogen Dissemination ($25)</option>
               <option value="REQ-08: Office of Non-Euclidean Banana Affairs ($25)" data-price="25">REQ-08: Office of Non-Euclidean Banana Affairs ($25)</option>
               <option value="REQ-09: Interdimensional Studies ($25)" data-price="25">REQ-09: Interdimensional Studies ($25)</option>
               <option value="REQ-10: Center for Neonatal Geroscience ($25)" data-price="25">REQ-10: Center for Neonatal Geroscience ($25)</option>
+              <option value="REQ-11: Department of Hyperspace Exploration ($25)" data-price="25">REQ-11: Department of Hyperspace Exploration ($25)</option>
             </select>
           </div>
 
