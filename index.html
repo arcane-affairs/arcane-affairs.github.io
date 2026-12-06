@@ -26,12 +26,36 @@
     .promo-msg.bad { color: #9A1C1C; }
     .price-old { color: #8A8F98; text-decoration: line-through; margin-right: 6px; }
     .price-new { color: #C8102E; font-weight: 700; }
-    .card-art { position: relative; border: 1px solid #D0D7DE; margin-bottom: 12px; line-height: 0; }
+
+    /* sale banner */
+    .sale-banner { background: #A6192E; color: #FFFFFF; text-align: center; font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 10px 16px; }
+
+    /* catalog art + ribbons */
+    .card-art { position: relative; border: 1px solid #D0D7DE; margin-bottom: 12px; line-height: 0; overflow: hidden; }
     .card .card-art img { border: 0; margin: 0; }
     .card-art svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    .ribbon { position: absolute; top: 20px; right: -42px; width: 160px; transform: rotate(45deg); text-align: center; line-height: 1; padding: 6px 0; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+    .ribbon-soldout { background: #C8102E; color: #FFFFFF; }
+    .ribbon-low { background: #F2A900; color: #1F2328; }
+    .card.is-soldout .card-art img { opacity: 0.55; }
+
+    /* restock alert */
+    .notify { margin-top: 8px; }
+    .notify-toggle { background: none; border: 0; padding: 0; color: #002D72; font-size: 12px; font-weight: 600; letter-spacing: 0; text-decoration: underline; cursor: pointer; }
+    .notify-form { margin-top: 8px; }
+    .notify-form input { width: 100%; padding: 7px 8px; font-family: var(--sans); font-size: 13px; border: 1px solid #D0D7DE; border-radius: 0; margin-bottom: 6px; }
+    .notify-form button { padding: 7px 14px; font-size: 11px; }
+    .notify-msg { margin: 6px 0 0; font-size: 12px; font-weight: 600; }
+    .notify-msg.ok { color: #002D72; }
+    .notify-msg.bad { color: #9A1C1C; }
+    /* seasonal decorations (festive.js) */
+    .sale-banner { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .garland { line-height: 0; height: 56px; margin-bottom: -20px; position: relative; z-index: 1; pointer-events: none; }
+    .snow { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
   </style>
 </head>
 <body>
+  <div class="sale-banner">Christmas Sale: $5 Off Everything</div>
   <main class="container">
 
     <!-- 1. Institutional Banner -->
@@ -40,86 +64,10 @@
       <p class="intro">For decades, the School of Auxiliary &amp; Arcane Affairs has quietly advanced knowledge in disciplines too important, or too unusual, for conventional academia. Through this portal, members of our community may obtain apparel representing the School's many academic divisions. If your division is not listed below, a custom designation may be requested.</p>
     </header>
 
-    <!-- 2. Catalog -->
+    <!-- 2. Catalog (cards are generated from the PRODUCTS list in script.js) -->
     <section class="section">
       <h2>Departmental Designs</h2>
-      <div class="catalog">
-        <article class="card">
-          <img src="assets/1795815723521_image.png" alt="REQ-CUSTOM design: Custom Departmental Designation">
-          <p class="req">REQ-CUSTOM</p>
-          <h3>Custom Departmental Designation</h3>
-          <p class="price">$32</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795815590243_image.png" alt="REQ-01 design: Institute of Advanced Hippopotamus Studies">
-          <p class="req">REQ-01</p>
-          <h3>Institute of Advanced Hippopotamus Studies</h3>
-          <p class="price">$25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795817441300_image.png" alt="REQ-02 design: Office of Intergalactic Affairs">
-          <p class="req">REQ-02</p>
-          <h3>Office of Intergalactic Affairs</h3>
-          <p class="price">$25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795815639127_image.png" alt="REQ-03 design: Center for Advanced Potato Development">
-          <p class="req">REQ-03</p>
-          <h3>Center for Advanced Potato Development</h3>
-          <p class="price">$25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795815579103_image.png" alt="REQ-04 design: Institute of Parmesan &amp; Grating Sciences">
-          <p class="req">REQ-04</p>
-          <h3>Institute of Parmesan &amp; Grating Sciences</h3>
-          <p class="price">$25</p>
-        </article>
-        <article class="card">
-          <div class="card-art">
-            <img src="assets/1795815590243_image.png" alt="REQ-05 design: Department of Feline Psychology">
-            <svg viewBox="0 0 1200 896" aria-hidden="true"><rect x="0" y="597" width="1200" height="299" fill="#FFFFFF"/><g fill="#051A44" font-family="'EB Garamond', Garamond, serif" font-weight="500" font-size="83.1" letter-spacing="3.3" text-anchor="middle"><text x="600" y="671">DEPARTMENT <tspan font-style="italic" font-weight="400" font-size="101.4" letter-spacing="0">of</tspan> <tspan dx="10">FELINE</tspan></text><text x="600" y="760">PSYCHOLOGY</text></g></svg>
-          </div>
-          <p class="req">REQ-05</p>
-          <h3>Department of Feline Psychology</h3>
-          <p class="price">$25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795817435198_image.png" alt="REQ-06 design: Office of Undergraduate ChatGPT Detection">
-          <p class="req">REQ-06</p>
-          <h3>Office of Undergraduate ChatGPT Detection</h3>
-          <p class="price">$25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795815628636_image.png" alt="REQ-07 design: Institute of Global Pathogen Dissemination">
-          <p class="req">REQ-07</p>
-          <h3>Institute of Global Pathogen Dissemination</h3>
-          <p class="price">$25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795815599060_image.png" alt="REQ-08 design: Office of Non-Euclidean Banana Affairs">
-          <p class="req">REQ-08</p>
-          <h3>Office of Non-Euclidean Banana Affairs</h3>
-          <p class="price">$25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795817511330_image.png" alt="REQ-09 design: Interdimensional Studies">
-          <p class="req">REQ-09</p>
-          <h3>Interdimensional Studies</h3>
-          <p class="price">$25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795817376975_image.png" alt="REQ-10 design: Center for Neonatal Geroscience">
-          <p class="req">REQ-10</p>
-          <h3>Center for Neonatal Geroscience</h3>
-          <p class="price">$25</p>
-        </article>
-        <article class="card">
-          <img src="assets/1795817457095_image.png" alt="REQ-11 design: Department of Hyperspace Exploration">
-          <p class="req">REQ-11</p>
-          <h3>Department of Hyperspace Exploration</h3>
-          <p class="price">$25</p>
-        </article>
-      </div>
+      <div class="catalog" id="catalog"></div>
     </section>
 
     <!-- How it works -->
@@ -145,21 +93,16 @@
 
           <div class="field">
             <label for="designation">Garment Designation</label>
-            <select id="designation" name="designation" required>
-              <option value="" disabled selected>— Select designation —</option>
-              <option value="REQ-CUSTOM: Custom Institutional Title ($32)" data-price="32" data-custom="true">REQ-CUSTOM: Custom Institutional Title ($32)</option>
-              <option value="REQ-01: Institute of Advanced Hippopotamus Studies ($25)" data-price="25">REQ-01: Institute of Advanced Hippopotamus Studies ($25)</option>
-              <option value="REQ-02: Office of Intergalactic Affairs ($25)" data-price="25">REQ-02: Office of Intergalactic Affairs ($25)</option>
-              <option value="REQ-03: Center for Advanced Potato Development ($25)" data-price="25">REQ-03: Center for Advanced Potato Development ($25)</option>
-              <option value="REQ-04: Institute of Parmesan &amp; Grating Sciences ($25)" data-price="25">REQ-04: Institute of Parmesan &amp; Grating Sciences ($25)</option>
-              <option value="REQ-05: Department of Feline Psychology ($25)" data-price="25">REQ-05: Department of Feline Psychology ($25)</option>
-              <option value="REQ-06: Office of Undergraduate ChatGPT Detection ($25)" data-price="25">REQ-06: Office of Undergraduate ChatGPT Detection ($25)</option>
-              <option value="REQ-07: Institute of Global Pathogen Dissemination ($25)" data-price="25">REQ-07: Institute of Global Pathogen Dissemination ($25)</option>
-              <option value="REQ-08: Office of Non-Euclidean Banana Affairs ($25)" data-price="25">REQ-08: Office of Non-Euclidean Banana Affairs ($25)</option>
-              <option value="REQ-09: Interdimensional Studies ($25)" data-price="25">REQ-09: Interdimensional Studies ($25)</option>
-              <option value="REQ-10: Center for Neonatal Geroscience ($25)" data-price="25">REQ-10: Center for Neonatal Geroscience ($25)</option>
-              <option value="REQ-11: Department of Hyperspace Exploration ($25)" data-price="25">REQ-11: Department of Hyperspace Exploration ($25)</option>
-            </select>
+            <select id="designation" name="designation" required></select>
+          </div>
+
+          <div class="field" id="unlock-field" hidden>
+            <label for="unlock">Access Code</label>
+            <div class="promo-row">
+              <input type="text" id="unlock" autocomplete="off" spellcheck="false">
+              <button type="button" id="unlock-btn">UNLOCK</button>
+            </div>
+            <p class="promo-msg" id="unlock-msg" role="status" hidden></p>
           </div>
 
           <div class="field" id="custom-field" hidden>
@@ -191,13 +134,11 @@
             <p class="promo-msg" id="promo-msg" role="status" hidden></p>
           </div>
 
-          <input type="hidden" name="promo_code" id="promo-code-input" value="">
-          <input type="hidden" name="discount" id="discount-input" value="">
           <input type="hidden" name="total" id="total-input" value="">
           <input type="hidden" name="order_number" id="order-input" value="">
           <input type="hidden" name="_subject" id="subject-input" value="">
 
-          <p class="total" id="total">Total Due: $25.00</p>
+          <p class="total" id="total">Total Due: $28.00</p>
           <p class="error" id="form-error" role="alert" hidden></p>
 
           <button type="submit" id="submit-btn">SUBMIT REQUISITION</button>
@@ -245,5 +186,6 @@
 
   </main>
   <script src="script.js"></script>
+  <script src="festive.js"></script>
 </body>
 </html>
