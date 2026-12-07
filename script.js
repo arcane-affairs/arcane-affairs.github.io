@@ -20,13 +20,13 @@
   var PRODUCTS = [
     { code: 'REQ-CUSTOM', name: 'Custom Departmental Designation', img: 'assets/1795815723521_image.png', custom: true, lines: ['[CUSTOM DESIGNATION', 'HERE]'] },
     { code: 'REQ-01', name: 'Institute of Advanced Hippopotamus Studies', img: 'assets/1795815590243_image.png', lines: ['INSTITUTE *of* ADVANCED', 'HIPPOPOTAMUS STUDIES'] },
-    { code: 'REQ-02', name: 'Institute of Parmesan & Grating Sciences', img: 'assets/1795815579103_image.png', lines: ['INSTITUTE *of* PARMESAN', '& GRATING SCIENCES'] },
-    { code: 'REQ-03', name: 'Office of Hyperspace Exploration', img: 'assets/1795817457095_image.png', status: 'soldout', lines: ['OFFICE *of* HYPERSPACE', 'EXPLORATION'] },
+    { code: 'REQ-02', name: 'Office of Hyperspace Exploration', img: 'assets/1795817457095_image.png', status: 'soldout', lines: ['OFFICE *of* HYPERSPACE', 'EXPLORATION'] },
+    { code: 'REQ-03', name: 'Institute of Parmesan & Grating Sciences', img: 'assets/1795815579103_image.png', lines: ['INSTITUTE *of* PARMESAN', '& GRATING SCIENCES'] },
     { code: 'REQ-04', name: 'Department of Feline Psychology', img: 'assets/1795815590243_image.png', status: 'low', lines: ['DEPARTMENT *of* FELINE', 'PSYCHOLOGY'] },
-    { code: 'REQ-05', name: 'Institute of Pathogen Dissemination', img: 'assets/1795815628636_image.png', lines: ['INSTITUTE *of* PATHOGEN', 'DISSEMINATION'] },
+    { code: 'REQ-05', name: 'Center for Pathogen Dissemination', img: 'assets/1795815628636_image.png', lines: ['CENTER *for* PATHOGEN', 'DISSEMINATION'] },
     { code: 'REQ-06', name: 'Interdimensional Studies', img: 'assets/1795817511330_image.png', lines: ['INTERDIMENSIONAL', 'STUDIES'] },
     { code: 'REQ-07', name: 'Office of Non-Euclidean Banana Affairs', img: 'assets/1795815599060_image.png', lines: ['OFFICE *of* NON-EUCLIDEAN', 'BANANA AFFAIRS'] },
-    { code: 'REQ-08', name: 'Office of Undergrad AI Use Detection', img: 'assets/1795817435198_image.png', lines: ['OFFICE *of* UNDERGRAD', 'AI USE DETECTION'] },
+    { code: 'REQ-08', name: 'Office of Undergraduate AI Detection', img: 'assets/1795817435198_image.png', lines: ['OFFICE *of* UNDERGRADUATE', 'AI DETECTION'] },
     { code: 'REQ-09', name: 'Center for Advanced Potato Development', img: 'assets/1795815639127_image.png', lines: ['CENTER *for* ADVANCED', 'POTATO DEVELOPMENT'] },
     { code: 'REQ-10', name: 'Dept. of Intergalactic Affairs', img: 'assets/1795817441300_image.png', lines: ['DEPT. *of* INTERGALACTIC', 'AFFAIRS'] },
     { code: 'REQ-11', name: 'Center for Neonatal Geroscience', img: 'assets/1795817376975_image.png', lines: ['CENTER *for* NEONATAL', 'GEROSCIENCE'] }
