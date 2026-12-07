@@ -277,13 +277,16 @@
   function showPayment(r) {
     if (VENMO_USER) $('venmo-user').textContent = '@' + VENMO_USER.replace(/^@/, '');
     var amt = r.crypto_amount != null ? Number(r.crypto_amount) : NaN;
-    if (!WALLET || !(amt > 0)) { $('pay-crypto').hidden = true; return; }
+    if (!(amt > 0)) { $('pay-crypto').hidden = true; return; }
     cryptoAmount = amt.toFixed(2);
     document.querySelectorAll('.crypto-amt').forEach(function (el) { el.textContent = cryptoAmount; });
-    $('wallet-addr').textContent = WALLET;
-    $('wallet-link').href = 'solana:' + WALLET + '?amount=' + cryptoAmount + '&spl-token=' + PYUSD_MINT;
+    // No wallet saved yet: show the option with a TBD placeholder (like Venmo's @TBD), without the address tools.
+    $('wallet-addr').textContent = WALLET || 'TBD';
+    document.querySelector('.copy-btn[data-copy="address"]').hidden = !WALLET;
+    $('wallet-link').hidden = !WALLET;
+    if (WALLET) $('wallet-link').href = 'solana:' + WALLET + '?amount=' + cryptoAmount + '&spl-token=' + PYUSD_MINT;
     $('pay-apps').hidden = !isPhone;
-    if (!isPhone) showQR(WALLET);
+    if (!isPhone && WALLET) showQR(WALLET);
     $('pay-crypto').hidden = false;
   }
 
