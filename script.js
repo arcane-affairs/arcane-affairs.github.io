@@ -10,6 +10,9 @@
   var CUSTOM_PRICE = 32;
   var SALE = { active: true, amount: 5 };
   var REFERRAL_DISCOUNT = 5;
+  var VENMO_USER = '';        // set in the database (settings.venmo_username)
+  var WALLET = '';            // set in the database (settings.wallet_address); Option B stays hidden until set
+  var PYUSD_MINT = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo';   // PayPal USD on Solana
 
   // Catalog artwork. Status and price here are overridden by the database.
   // img: an image in assets/, OR text: two lines drawn over the shared crest
@@ -256,6 +259,7 @@
         var total = Number(r.total);
         confirmTotal.textContent = money(total, true);
         confirmOrder.textContent = r.order_number; confirmOrder2.textContent = r.order_number;
+        showPayment(r);
         formBox.hidden = true; confirmation.hidden = false;
         confirmation.scrollIntoView({ block: 'start' });
       })
@@ -265,11 +269,60 @@
       });
   });
 
+  // ---------- payment instructions ----------
+  var isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+                (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  var cryptoAmount = '';
+
+  function showPayment(r) {
+    if (VENMO_USER) $('venmo-user').textContent = '@' + VENMO_USER.replace(/^@/, '');
+    var amt = r.crypto_amount != null ? Number(r.crypto_amount) : NaN;
+    if (!WALLET || !(amt > 0)) { $('pay-crypto').hidden = true; return; }
+    cryptoAmount = amt.toFixed(2);
+    document.querySelectorAll('.crypto-amt').forEach(function (el) { el.textContent = cryptoAmount; });
+    $('wallet-addr').textContent = WALLET;
+    $('wallet-link').href = 'solana:' + WALLET + '?amount=' + cryptoAmount + '&spl-token=' + PYUSD_MINT;
+    $('pay-apps').hidden = !isPhone;
+    if (!isPhone) showQR(WALLET);
+    $('pay-crypto').hidden = false;
+  }
+
+  function showQR(text) {
+    var box = $('pay-qr');
+    function draw() {
+      box.innerHTML = '';
+      new window.QRCode(box, { text: text, width: 264, height: 264, correctLevel: window.QRCode.CorrectLevel.M });
+      box.hidden = false;
+    }
+    if (window.QRCode) return draw();
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    s.onload = draw;
+    document.head.appendChild(s);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+    return Promise.resolve();
+  }
+  confirmation.addEventListener('click', function (e) {
+    var btn = e.target.closest('.copy-btn'); if (!btn) return;
+    var label = btn.textContent;
+    copyText(btn.dataset.copy === 'address' ? WALLET : cryptoAmount).then(function () {
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = label; }, 1500);
+    });
+  });
+
   // ---------- load live prices, stock and sale from the database ----------
   function loadLive() {
     Promise.all([
       api('products?select=code,list_price,status,is_custom'),
-      api('settings?select=sale_active,sale_amount,referral_discount&id=eq.1')
+      api('settings?select=sale_active,sale_amount,referral_discount,venmo_username,wallet_address&id=eq.1')
     ]).then(function (res) {
       var byCode = {};
       (res[0] || []).forEach(function (row) { byCode[row.code] = row; });
@@ -278,7 +331,8 @@
         p.status = row.status; p.price = Number(row.list_price);
       });
       var st = (res[1] || [])[0];
-      if (st) { SALE = { active: !!st.sale_active, amount: Number(st.sale_amount) }; REFERRAL_DISCOUNT = Number(st.referral_discount); }
+      if (st) { SALE = { active: !!st.sale_active, amount: Number(st.sale_amount) }; REFERRAL_DISCOUNT = Number(st.referral_discount);
+        VENMO_USER = (st.venmo_username || '').trim(); WALLET = (st.wallet_address || '').trim(); }
       rerender();
     }).catch(function () { /* keep fallbacks */ });
   }
