@@ -75,6 +75,11 @@
     .pay-btn { display: inline-block; padding: 10px 16px; background: #002D72; color: #FFFFFF; font-weight: 600; font-size: 13px; text-decoration: none; letter-spacing: 0.04em; }
     .pay-btn-alt { background: #FFFFFF; color: #002D72; border: 1px solid #002D72; }
     .pay-after { margin-top: 16px; }
+    .custom-preview { position: relative; max-width: 360px; margin: 10px 0 6px; border: 1px solid #D0D7DE; background: #FFFFFF; line-height: 0; }
+    .custom-preview img { display: block; width: 100%; height: auto; }
+    .custom-preview-art, .custom-preview-art svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; }
+    .custom-warn { margin: 6px 0 0; padding: 8px 12px; border-left: 4px solid #B08800; background: #FFF8E1; font-size: 13px; }
+    .custom-warn.is-block { border-left-color: #A6192E; background: #FBF1F2; color: #A6192E; }
     .pay-option [hidden] { display: none !important; }
     .pay-steps code, .pay-option p code { white-space: nowrap; }
   </style>
@@ -135,6 +140,11 @@
             <label for="custom_title">Custom Departmental Title</label>
             <input type="text" id="custom_title" name="custom_title" maxlength="45">
             <p class="counter" id="counter">0 / 45 characters</p>
+            <div class="custom-preview" id="custom-preview" hidden>
+              <div class="custom-preview-art" id="custom-preview-art"></div>
+              <img src="assets/1795815723521_image.png" alt="Preview of your custom design">
+            </div>
+            <p class="custom-warn" id="custom-warn" role="status" hidden></p>
             <p class="helper">Typeset verbatim beneath the main wordmark. No proofs will be issued prior to printing. The Office reserves the right to reject submissions that compromise operational security.</p>
           </div>
 
@@ -250,7 +260,7 @@
     </footer>
 
   </main>
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
   <script src="festive.js?v=1"></script>
 </body>
 </html>
