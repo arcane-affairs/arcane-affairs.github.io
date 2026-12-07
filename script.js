@@ -15,21 +15,22 @@
   var PYUSD_MINT = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo';   // PayPal USD on Solana
 
   // Catalog artwork. Status and price here are overridden by the database.
-  // img: an image in assets/, OR overlay: an SVG of the department lines (made with gen_text.py,
-  //      type matched to REQ-04) laid over the shared crest
+  // img: the artwork in assets/ (shield, wordmark, original lettering).
+  // letters: true = the lettering is redrawn to the lettering spec from assets/lettering.svg
+  //          (made with gen_text.py), covering the artwork's own lettering.
   var PRODUCTS = [
-    { code: 'REQ-CUSTOM', name: 'Custom Departmental Designation', img: 'assets/1795815723521_image.png', custom: true },
+    { code: 'REQ-CUSTOM', name: 'Custom Departmental Designation', img: 'assets/1795815723521_image.png', custom: true, letters: true },
     { code: 'REQ-01', name: 'Institute of Advanced Hippopotamus Studies', img: 'assets/1795815590243_image.png' },
-    { code: 'REQ-02', name: 'Office of Intergalactic Affairs', img: 'assets/1795817441300_image.png', status: 'soldout' },
+    { code: 'REQ-02', name: 'Office of Intergalactic Affairs', img: 'assets/1795817441300_image.png', status: 'soldout', letters: true },
     { code: 'REQ-03', name: 'Center for Advanced Potato Development', img: 'assets/1795815639127_image.png' },
     { code: 'REQ-04', name: 'Institute of Parmesan & Grating Sciences', img: 'assets/1795815579103_image.png' },
-    { code: 'REQ-05', name: 'Department of Feline Psychology', overlay: 'assets/req-05-text.svg', status: 'low' },
-    { code: 'REQ-06', name: 'Office of Undergraduate ChatGPT Detection', img: 'assets/1795817435198_image.png' },
-    { code: 'REQ-07', name: 'Institute of Global Pathogen Dissemination', img: 'assets/1795815628636_image.png' },
-    { code: 'REQ-08', name: 'Office of Non-Euclidean Banana Affairs', img: 'assets/1795815599060_image.png' },
+    { code: 'REQ-05', name: 'Department of Feline Psychology', img: 'assets/1795815590243_image.png', status: 'low', letters: true },
+    { code: 'REQ-06', name: 'Office of Undergraduate ChatGPT Detection', img: 'assets/1795817435198_image.png', letters: true },
+    { code: 'REQ-07', name: 'Institute of Global Pathogen Dissemination', img: 'assets/1795815628636_image.png', letters: true },
+    { code: 'REQ-08', name: 'Office of Non-Euclidean Banana Affairs', img: 'assets/1795815599060_image.png', letters: true },
     { code: 'REQ-09', name: 'Interdimensional Studies', img: 'assets/1795817511330_image.png' },
     { code: 'REQ-10', name: 'Center for Neonatal Geroscience', img: 'assets/1795817376975_image.png' },
-    { code: 'REQ-11', name: 'Department of Hyperspace Exploration', img: 'assets/1795817457095_image.png' }
+    { code: 'REQ-11', name: 'Department of Hyperspace Exploration', img: 'assets/1795817457095_image.png', letters: true }
   ];
 
   // =====================================================================
@@ -47,7 +48,7 @@
   }
   function rpc(fn, args) { return api('rpc/' + fn, args); }
 
-  var CREST_IMG = 'assets/1795815590243_image.png';   // crest + wordmark reused for text designs
+  var LETTERING = 'assets/lettering.svg?v=1';   // bump v when lettering.svg changes
   var MAX = 45;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -94,9 +95,11 @@
   }
   function renderCatalog() {
     catalog.innerHTML = PRODUCTS.map(function (p, i) {
-      var art = p.overlay
-        ? '<img src="' + CREST_IMG + '" alt="' + esc(p.code + ' design: ' + p.name) + '">' +
-          '<img src="' + p.overlay + '" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%">'
+      var faded = p.status === 'soldout' && !unlocked[p.code];
+      var art = p.letters
+        ? '<div style="position:relative;line-height:0' + (faded ? ';opacity:0.55' : '') + '">' +
+          '<img src="' + p.img + '" alt="' + esc(p.code + ' design: ' + p.name) + '" style="opacity:1">' +
+          '<svg viewBox="0 0 1200 896" aria-hidden="true"><use href="' + LETTERING + '#' + p.code + '"/></svg></div>'
         : '<img src="' + p.img + '" alt="' + esc(p.code + ' design: ' + p.name) + '">';
       var notify = (p.status === 'soldout' && !unlocked[p.code])
         ? '<div class="notify"><button type="button" class="notify-toggle" data-i="' + i + '">Notify me when restocked</button>' +
