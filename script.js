@@ -1,12 +1,17 @@
 (function () {
   // =====================================================================
-  //  SETTINGS — edit these to change prices, stock, sale and codes
+  //  Prices, stock status, the sale and all codes now live in the Supabase
+  //  database (tables: products, settings, promo_codes, referrers, unlock_codes).
+  //  The values below are only fallbacks used until the database answers.
   // =====================================================================
-  var LIST_PRICE = 28;          // standard designs, before any discount
-  var CUSTOM_PRICE = 32;        // custom designation, before any discount
-  var SALE = { active: true, amount: 5 };   // sitewide sale: $ off every shirt (banner text lives in index.html)
+  var SUPABASE_URL = 'https://kxraoamserastokrokxj.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_N_hVRIvbXj1mg4GsaiL_4A_3v2-VQzl';   // public key, safe to publish
+  var LIST_PRICE = 28;
+  var CUSTOM_PRICE = 32;
+  var SALE = { active: true, amount: 5 };
+  var REFERRAL_DISCOUNT = 5;
 
-  // Catalog. status: 'ok' | 'low' | 'soldout'
+  // Catalog artwork. Status and price here are overridden by the database.
   // img: an image in assets/, OR text: two lines drawn over the shared crest
   //      (*word* = italic connector), e.g. ['DEPARTMENT *of* FELINE', 'PSYCHOLOGY']
   var PRODUCTS = [
@@ -24,21 +29,20 @@
     { code: 'REQ-11', name: 'Department of Hyperspace Exploration', img: 'assets/1795817457095_image.png' }
   ];
 
-  // ONE discount per order: the biggest of (sale, promo code, referral code) is applied.
-  // Promo codes: % off the list price
-  var PROMO_CODES = { 'CPCR': 0.20, 'PENIS': 0.50 };
-
-  // Referral codes: buyer gets REFERRAL_DISCOUNT $ off; the referrer is ALWAYS credited
-  // REFERRAL_PAYOUT_PCT of what the buyer pays (even when the sale is the bigger discount)
-  var REFERRAL_DISCOUNT = 5;
-  var REFERRAL_PAYOUT_PCT = 0.10;
-  var REFERRAL_CODES = {
-    'EXAMPLE': { referrer: 'Example Referrer' }
-  };
-
-  // Access codes that unlock sold-out designs
-  var UNLOCK_CODES = { 'STARGATE': ['REQ-02'] };
   // =====================================================================
+
+  // ---------- database ----------
+  function api(path, body) {
+    var opts = { headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' } };
+    if (body !== undefined) { opts.method = 'POST'; opts.body = JSON.stringify(body); }
+    return fetch(SUPABASE_URL + '/rest/v1/' + path, opts).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok) { var err = new Error((data && data.message) || 'request failed'); err.data = data; throw err; }
+        return data;
+      });
+    });
+  }
+  function rpc(fn, args) { return api('rpc/' + fn, args); }
 
   var CREST_IMG = 'assets/1795815590243_image.png';   // crest + wordmark reused for text designs
   var MAX = 45;
@@ -53,30 +57,23 @@
   var promoInput = $('promo'), promoBtn = $('promo-btn'), promoMsg = $('promo-msg');
   var unlockField = $('unlock-field'), unlockInput = $('unlock'), unlockBtn = $('unlock-btn'), unlockMsg = $('unlock-msg');
   var catalog = $('catalog');
-  var hidden = {};
-  ['promo_code', 'code_type', 'code_discount', 'referrer', 'referral_payout', 'unlock_code',
-   'list_price', 'sale_discount', 'designation_code', 'sheet_row'].forEach(function (n) {
-    var el = document.createElement('input'); el.type = 'hidden'; el.name = n; form.appendChild(el); hidden[n] = el;
-  });
-
-  var code = { type: '', name: '', pct: 0, amount: 0, referrer: '' };
+  var code = { type: '', name: '', pct: 0, discount: 0 };
   var unlocked = {}, unlockCodeUsed = '';
 
   // ---------- pricing ----------
   function cents(n) { return Math.round(n * 100) / 100; }
   function money(n, forceCents) { return (forceCents || n % 1 !== 0) ? '$' + n.toFixed(2) : '$' + n; }
-  function listPrice(p) { return p.custom ? CUSTOM_PRICE : LIST_PRICE; }
+  function listPrice(p) { return p.price != null ? p.price : (p.custom ? CUSTOM_PRICE : LIST_PRICE); }
   // Returns { kind: 'sale'|'promo'|'referral'|'', off: dollars } — the single biggest discount
   function bestDiscount(p) {
     var lp = listPrice(p), best = { kind: '', off: 0 };
     function consider(kind, off) { if (off > best.off) best = { kind: kind, off: cents(off) }; }
     if (SALE.active) consider('sale', SALE.amount);
     if (code.type === 'promo') consider('promo', lp * code.pct);
-    if (code.type === 'referral') consider('referral', REFERRAL_DISCOUNT);
+    if (code.type === 'referral') consider('referral', code.discount || REFERRAL_DISCOUNT);
     return best;
   }
   function finalPrice(p) { return cents(listPrice(p) - bestDiscount(p).off); }
-  function referralPayout(p) { return code.type === 'referral' ? cents(finalPrice(p) * REFERRAL_PAYOUT_PCT) : 0; }
   function discounted(p) { return finalPrice(p) < listPrice(p); }
   function priceHTML(p, forceCents) {
     var lp = listPrice(p), fp = finalPrice(p);
@@ -161,18 +158,24 @@
   function applyCode() {
     var c = promoInput.value.trim().toUpperCase();
     if (!c) return;
-    if (Object.prototype.hasOwnProperty.call(PROMO_CODES, c)) {
-      code = { type: 'promo', name: c, pct: PROMO_CODES[c], amount: 0, referrer: '' };
-    } else if (Object.prototype.hasOwnProperty.call(REFERRAL_CODES, c)) {
-      code = { type: 'referral', name: c, pct: 0, amount: REFERRAL_DISCOUNT, referrer: REFERRAL_CODES[c].referrer };
-    } else {
-      code = { type: '', name: '', pct: 0, amount: 0, referrer: '' };
+    promoBtn.disabled = true;
+    rpc('check_code', { p_code: c }).then(function (r) {
+      if (r && r.type === 'promo') {
+        code = { type: 'promo', name: r.code, pct: Number(r.pct), discount: 0 };
+        promoMsg.textContent = 'Discount code ' + r.code + ' authorized: ' + Math.round(code.pct * 100) + '% off';
+      } else if (r && r.type === 'referral') {
+        code = { type: 'referral', name: r.code, pct: 0, discount: Number(r.discount) };
+        promoMsg.textContent = 'Discount code ' + r.code + ' authorized: ' + money(code.discount) + ' off';
+      } else {
+        code = { type: '', name: '', pct: 0, discount: 0 };
+        promoMsg.textContent = 'Code not recognized by the Office.'; promoMsg.className = 'promo-msg bad'; promoMsg.hidden = false;
+        rerender(); return;
+      }
+      promoMsg.className = 'promo-msg ok'; promoMsg.hidden = false;
+      rerender();
+    }).catch(function () {
       promoMsg.textContent = 'Code not recognized by the Office.'; promoMsg.className = 'promo-msg bad'; promoMsg.hidden = false;
-      rerender(); return;
-    }
-    promoMsg.textContent = 'Discount code ' + c + ' authorized: ' + (code.type === 'referral' ? '$' + REFERRAL_DISCOUNT : Math.round(code.pct * 100) + '%') + ' off';
-    promoMsg.className = 'promo-msg ok'; promoMsg.hidden = false;
-    rerender();
+    }).then(function () { promoBtn.disabled = false; });
   }
   promoBtn.addEventListener('click', applyCode);
   promoInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCode(); } });
@@ -181,19 +184,24 @@
   function applyUnlock() {
     var c = unlockInput.value.trim().toUpperCase();
     if (!c) return;
-    if (Object.prototype.hasOwnProperty.call(UNLOCK_CODES, c)) {
-      var codes = UNLOCK_CODES[c];
-      codes.forEach(function (k) { unlocked[k] = true; });
-      unlockCodeUsed = c;
-      renderCatalog(); renderOptions();
-      designation.value = codes[0];
-      unlockMsg.textContent = 'Access code accepted: ' + codes.join(', ') + ' unlocked.';
-      unlockMsg.className = 'promo-msg ok'; unlockMsg.hidden = false;
-      update(); unlockField.hidden = false;
-    } else {
-      unlockMsg.textContent = 'Access code not recognized.';
-      unlockMsg.className = 'promo-msg bad'; unlockMsg.hidden = false;
-    }
+    unlockBtn.disabled = true;
+    rpc('check_unlock', { p_code: c }).then(function (r) {
+      var codes = (r && r.products) || [];
+      if (codes.length) {
+        codes.forEach(function (k) { unlocked[k] = true; });
+        unlockCodeUsed = c;
+        renderCatalog(); renderOptions();
+        designation.value = codes[0];
+        unlockMsg.textContent = 'Access code accepted: ' + codes.join(', ') + ' unlocked.';
+        unlockMsg.className = 'promo-msg ok'; unlockMsg.hidden = false;
+        update(); unlockField.hidden = false;
+      } else {
+        unlockMsg.textContent = 'Access code not recognized.';
+        unlockMsg.className = 'promo-msg bad'; unlockMsg.hidden = false;
+      }
+    }).catch(function () {
+      unlockMsg.textContent = 'Access code not recognized.'; unlockMsg.className = 'promo-msg bad'; unlockMsg.hidden = false;
+    }).then(function () { unlockBtn.disabled = false; });
   }
   unlockBtn.addEventListener('click', applyUnlock);
   unlockInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyUnlock(); } });
@@ -209,18 +217,9 @@
     e.preventDefault();
     var p = PRODUCTS[Number(f.dataset.i)], input = f.querySelector('input'), msg = f.querySelector('.notify-msg'), btn = f.querySelector('button');
     if (!input.checkValidity()) { input.reportValidity(); return; }
-    var date = new Date().toISOString().slice(0, 10);
-    var fd = new FormData();
-    fd.append('form_type', 'Restock alert');
-    fd.append('email', input.value.trim());
-    fd.append('designation_code', p.code);
-    fd.append('designation', p.name);
-    fd.append('sheet_row', [date, input.value.trim(), p.code, p.name].join(' | '));
-    fd.append('_subject', 'Restock alert: ' + p.code + ' ' + p.name);
     btn.disabled = true;
-    fetch(form.getAttribute('action'), { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
-      .then(function (res) {
-        if (!res.ok) throw new Error();
+    rpc('restock_signup', { p_email: input.value.trim(), p_product: p.code })
+      .then(function () {
         msg.textContent = 'You will be notified when this designation is restocked.';
         msg.className = 'notify-msg ok'; msg.hidden = false; input.disabled = true;
       })
@@ -230,12 +229,6 @@
   });
 
   // ---------- order number ----------
-  function makeOrderNumber() {
-    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', buf = new Uint32Array(6), out = '';
-    window.crypto.getRandomValues(buf);
-    for (var i = 0; i < buf.length; i++) out += chars[buf[i] % chars.length];
-    return 'R-' + out;
-  }
   function showError(msg) { errorEl.textContent = msg; errorEl.hidden = false; }
 
   designation.addEventListener('change', update);
@@ -250,41 +243,46 @@
       showError('Requisition incomplete. All required fields must be completed prior to submission.');
       form.reportValidity(); return;
     }
-    var order = makeOrderNumber(), total = finalPrice(p), date = new Date().toISOString().slice(0, 10);
-    orderInput.value = order;
-    totalInput.value = money(total, true);
-    hidden.designation_code.value = p.code;
-    hidden.list_price.value = listPrice(p).toFixed(2);
-    var bd = bestDiscount(p), payout = referralPayout(p);
-    hidden.sale_discount.value = bd.kind;                       // which discount was applied
-    hidden.promo_code.value = code.name;
-    hidden.code_type.value = code.type;
-    hidden.code_discount.value = bd.off ? bd.off.toFixed(2) : '';  // $ off actually applied
-    hidden.referrer.value = code.referrer;
-    hidden.referral_payout.value = payout ? payout.toFixed(2) : '';
-    hidden.unlock_code.value = unlocked[p.code] ? unlockCodeUsed : '';
-    hidden.sheet_row.value = [date, order, $('email').value.trim(), p.code, p.name, customInput.value.trim(),
-      $('size').value, listPrice(p).toFixed(2), bd.kind, code.name, code.type,
-      hidden.code_discount.value, total.toFixed(2), code.referrer, hidden.referral_payout.value, hidden.unlock_code.value
-    ].join(' | ');
-    subjectInput.value = 'Requisition ' + order + ' (' + money(total, true) + (code.name ? ', code ' + code.name : '') + ')';
-
     submitBtn.disabled = true; submitBtn.textContent = 'PROCESSING…';
-    var fd = new FormData(form);
-    fd.set('designation', p.custom ? 'REQ-CUSTOM: Custom Institutional Title' : p.code + ': ' + p.name);
-    fetch(form.getAttribute('action'), { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
-      .then(function (res) {
-        if (!res.ok) throw new Error('Submission failed');
+    rpc('place_order', {
+      p_email: $('email').value.trim(),
+      p_product: p.code,
+      p_size: $('size').value,
+      p_custom_title: p.custom ? customInput.value.trim() : null,
+      p_code: code.name || null,
+      p_unlock: unlocked[p.code] ? unlockCodeUsed : null
+    })
+      .then(function (r) {
+        var total = Number(r.total);
         confirmTotal.textContent = money(total, true);
-        confirmOrder.textContent = order; confirmOrder2.textContent = order;
+        confirmOrder.textContent = r.order_number; confirmOrder2.textContent = r.order_number;
         formBox.hidden = true; confirmation.hidden = false;
         confirmation.scrollIntoView({ block: 'start' });
       })
-      .catch(function () {
+      .catch(function (err) {
         showError('Requisition could not be transmitted. Please try again.');
         submitBtn.disabled = false; submitBtn.textContent = 'SUBMIT REQUISITION';
       });
   });
 
+  // ---------- load live prices, stock and sale from the database ----------
+  function loadLive() {
+    Promise.all([
+      api('products?select=code,list_price,status,is_custom'),
+      api('settings?select=sale_active,sale_amount,referral_discount&id=eq.1')
+    ]).then(function (res) {
+      var byCode = {};
+      (res[0] || []).forEach(function (row) { byCode[row.code] = row; });
+      PRODUCTS.forEach(function (p) {
+        var row = byCode[p.code]; if (!row) return;
+        p.status = row.status; p.price = Number(row.list_price);
+      });
+      var st = (res[1] || [])[0];
+      if (st) { SALE = { active: !!st.sale_active, amount: Number(st.sale_amount) }; REFERRAL_DISCOUNT = Number(st.referral_discount); }
+      rerender();
+    }).catch(function () { /* keep fallbacks */ });
+  }
+
   rerender();
+  loadLive();
 })();
