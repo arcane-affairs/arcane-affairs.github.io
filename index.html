@@ -52,6 +52,31 @@
     .sale-banner { display: flex; align-items: center; justify-content: center; gap: 12px; }
     .garland { line-height: 0; height: 56px; margin-bottom: -20px; position: relative; z-index: 1; pointer-events: none; }
     .snow { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+    /* payment options */
+    .site-notice { margin: 16px 0 0; padding: 10px 14px; border-left: 4px solid #A6192E; background: #FBF1F2; font-size: 14px; }
+    .site-notice strong { color: #A6192E; letter-spacing: 0.06em; }
+    .pay-option { border: 1px solid #D0D7DE; background: #FFFFFF; margin: 0 0 12px; }
+    .pay-option summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: #002D72; }
+    .pay-option[open] summary { border-bottom: 1px solid #D0D7DE; }
+    .pay-option > *:not(summary) { margin-left: 16px; margin-right: 16px; }
+    .pay-option > p:first-of-type, .pay-option > ol:first-of-type { margin-top: 12px; }
+    .pay-option > :last-child { margin-bottom: 14px; }
+    .pay-steps { padding-left: 22px; }
+    .pay-steps li { margin-bottom: 6px; }
+    .pay-addr { display: flex; gap: 16px; align-items: center; margin-bottom: 12px; }
+    .pay-addr-main { flex: 1; min-width: 0; }
+    #wallet-addr { display: block; word-break: break-all; font-size: 14px; padding: 8px 10px; background: #F6F8FA; border: 1px solid #D0D7DE; }
+    .pay-copy { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .pay-copy button { padding: 8px 14px; font-size: 12px; }
+    .pay-qr { flex: none; line-height: 0; }
+    .pay-qr img, .pay-qr canvas { width: 132px; height: 132px; }
+    .pay-note { font-size: 13px; color: #57606A; }
+    .pay-apps { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pay-btn { display: inline-block; padding: 10px 16px; background: #002D72; color: #FFFFFF; font-weight: 600; font-size: 13px; text-decoration: none; letter-spacing: 0.04em; }
+    .pay-btn-alt { background: #FFFFFF; color: #002D72; border: 1px solid #002D72; }
+    .pay-after { margin-top: 16px; }
+    .pay-option [hidden] { display: none !important; }
+    .pay-steps code, .pay-option p code { white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -62,6 +87,7 @@
     <header class="banner">
       <h1>Wyman School of Auxiliary &amp; Arcane Affairs</h1>
       <p class="intro">For decades, the School of Auxiliary &amp; Arcane Affairs has quietly advanced knowledge in disciplines too important, or too unusual, for conventional academia. Through this portal, members of our community may obtain apparel representing the School's many academic divisions. If your division is not listed below, a custom designation may be requested.</p>
+      <p class="site-notice"><strong>NOTICE:</strong> This site could be taken down at any moment. Order while you still can.</p>
     </header>
 
     <!-- 2. Catalog (cards are generated from the PRODUCTS list in script.js) -->
@@ -75,7 +101,7 @@
       <h2>How It Works</h2>
       <ol class="steps">
         <li><strong>Submit a requisition.</strong> Complete the form below with your email address, garment designation, and size. You will be issued a requisition number. Retain it.</li>
-        <li><strong>Await settlement instructions.</strong> You will receive an email instructing you how to remit payment. Your requisition number serves as the payment reference.</li>
+        <li><strong>Settle payment.</strong> Payment instructions appear immediately after you submit. Screenshot them if you'd like. Your requisition number serves as the payment reference. Fabrication begins once payment is received.</li>
         <li><strong>Retrieve your garment.</strong> Once payment is verified and your garment is fabricated, it is placed at a dead-drop location on campus. Photographic evidence and retrieval coordinates are sent to your email.</li>
       </ol>
     </section>
@@ -148,12 +174,47 @@
       <!-- 4. Confirmation -->
       <div class="form-box confirmation" id="confirmation" hidden>
         <h3>REQUISITION LOGGED — AWAITING SETTLEMENT</h3>
-        <p>Your garment request has been recorded. Fabrication will <strong>not</strong> commence until exact settlement is received.</p>
         <p class="order-no">Requisition Number: <span id="confirm-order">—</span></p>
         <p><strong>Retain this number.</strong> It is required to match your payment to your requisition and will not be reissued.</p>
-        <p><strong>Step 1:</strong> Transmit exact total (<code id="confirm-total">$25.00</code>) via Venmo to <strong><code>@TBD</code></strong>.</p>
-        <p><strong>Step 2:</strong> In the Venmo payment note, enter <strong>only</strong> your requisition number (<code id="confirm-order-2">—</code>). <strong>Do not include university names, department titles, or the word "shirt."</strong></p>
-        <p><strong>Step 3:</strong> Upon payment verification and fabrication (typically 5–7 business days), your garment will be deployed to a secure campus location. Photographic evidence and retrieval coordinates will be transmitted to your email.</p>
+        <p>Settle your requisition using one of the following methods. Fabrication will <strong>not</strong> commence until payment is received. Screenshot these instructions if you'd like.</p>
+
+        <details class="pay-option" id="pay-venmo">
+          <summary>Option A: Venmo</summary>
+          <ol class="pay-steps">
+            <li>Send exactly <code id="confirm-total">$25.00</code> to <strong><code id="venmo-user">@TBD</code></strong>.</li>
+            <li>In the payment note, enter <strong>only</strong> your requisition number (<code id="confirm-order-2">—</code>). <strong>Do not include university names, department titles, or the word "shirt."</strong></li>
+          </ol>
+        </details>
+
+        <details class="pay-option" id="pay-crypto" hidden>
+          <summary>Option B: Venmo Crypto (or any crypto wallet)</summary>
+          <p>Pay from your Venmo app's Crypto tab by sending PayPal USD (PYUSD).</p>
+          <p>Send exactly <strong><code><span class="crypto-amt">—</span> PYUSD</code></strong> on the <strong>Solana</strong> network to:</p>
+          <div class="pay-addr">
+            <div class="pay-addr-main">
+              <code id="wallet-addr">—</code>
+              <div class="pay-copy">
+                <button type="button" class="copy-btn" data-copy="address">Copy address</button>
+                <button type="button" class="copy-btn" data-copy="amount">Copy amount</button>
+              </div>
+            </div>
+            <div class="pay-qr" id="pay-qr" hidden></div>
+          </div>
+          <p>This amount is unique to your requisition and is how your payment is matched. <strong>Send it exactly.</strong></p>
+          <ol class="pay-steps">
+            <li>Open Venmo → Crypto tab → PayPal USD (PYUSD) → Buy. Buy at least <code><span class="crypto-amt">—</span></code> PYUSD, plus enough for any network fee shown in step 4.</li>
+            <li>Tap the transfer arrows → Send → paste the address above.</li>
+            <li>Choose the <strong>Solana</strong> network. Payments sent on any other network are lost.</li>
+            <li>Enter <code><span class="crypto-amt">—</span></code> as the amount, review the network fee, and send.</li>
+          </ol>
+          <p class="pay-note">First time sending crypto out of Venmo? Venmo will ask you to verify your identity. This usually takes a few minutes.</p>
+          <div class="pay-apps" id="pay-apps" hidden>
+            <a class="pay-btn" href="venmo://">Open Venmo</a>
+            <a class="pay-btn pay-btn-alt" id="wallet-link" href="#">Pay with a crypto wallet</a>
+          </div>
+        </details>
+
+        <p class="pay-after">Upon payment verification and fabrication (typically 5–7 business days), your garment will be deployed to a secure campus location. Photographic evidence and retrieval coordinates will be transmitted to your email.</p>
       </div>
     </section>
 
@@ -185,7 +246,7 @@
     </footer>
 
   </main>
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
   <script src="festive.js?v=1"></script>
 </body>
 </html>
