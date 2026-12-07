@@ -100,15 +100,15 @@
     <section class="section">
       <h2>How It Works</h2>
       <ol class="steps">
-        <li><strong>Submit a requisition.</strong> Complete the form below with your email address, garment designation, and size. You will be issued a requisition number. Retain it.</li>
-        <li><strong>Settle payment.</strong> Payment instructions appear immediately after you submit. Screenshot them if you'd like. Your requisition number serves as the payment reference. Fabrication begins once payment is received.</li>
-        <li><strong>Retrieve your garment.</strong> Once payment is verified and your garment is fabricated, it is placed at a dead-drop location on campus. Photographic evidence and retrieval coordinates are sent to your email.</li>
+        <li><strong>Submit an order.</strong> Complete the form below with your email address, shirt designation, and size. You will be issued an order number. Retain it.</li>
+        <li><strong>Settle payment.</strong> Payment instructions appear immediately after you submit. Screenshot them if you'd like. Your order number serves as the payment reference. Printing begins once payment is received.</li>
+        <li><strong>Retrieve your shirt.</strong> Once payment is verified and your shirt is printed, it is placed at a dead-drop location on campus. Photographic evidence and retrieval coordinates are sent to your email.</li>
       </ol>
     </section>
 
     <!-- 3. Requisition Form -->
     <section class="section" id="requisition">
-      <h2>Garment Requisition Form</h2>
+      <h2>Shirt Order Form</h2>
       <div class="form-box" id="form-box">
         <form id="req-form" action="https://formspree.io/f/xrpqvbrl" method="POST" novalidate>
           <div class="field">
@@ -118,7 +118,7 @@
           </div>
 
           <div class="field">
-            <label for="designation">Garment Designation</label>
+            <label for="designation">Shirt Designation</label>
             <select id="designation" name="designation" required></select>
           </div>
 
@@ -135,11 +135,11 @@
             <label for="custom_title">Custom Departmental Title</label>
             <input type="text" id="custom_title" name="custom_title" maxlength="45">
             <p class="counter" id="counter">0 / 45 characters</p>
-            <p class="helper">Typeset verbatim beneath the main wordmark. No proofs will be issued prior to fabrication. The Office reserves the right to reject submissions that compromise operational security.</p>
+            <p class="helper">Typeset verbatim beneath the main wordmark. No proofs will be issued prior to printing. The Office reserves the right to reject submissions that compromise operational security.</p>
           </div>
 
           <div class="field">
-            <label for="size">Garment Size</label>
+            <label for="size">Shirt Size</label>
             <select id="size" name="size" required>
               <option value="" disabled selected>— Select size —</option>
               <option>Small (S)</option>
@@ -167,22 +167,22 @@
           <p class="total" id="total">Total Due: $28.00</p>
           <p class="error" id="form-error" role="alert" hidden></p>
 
-          <button type="submit" id="submit-btn">SUBMIT REQUISITION</button>
+          <button type="submit" id="submit-btn">SUBMIT ORDER</button>
         </form>
       </div>
 
       <!-- 4. Confirmation -->
       <div class="form-box confirmation" id="confirmation" hidden>
-        <h3>REQUISITION LOGGED — AWAITING SETTLEMENT</h3>
-        <p class="order-no">Requisition Number: <span id="confirm-order">—</span></p>
-        <p><strong>Retain this number.</strong> It is required to match your payment to your requisition and will not be reissued.</p>
-        <p>Settle your requisition using one of the following methods. Fabrication will <strong>not</strong> commence until payment is received. Screenshot these instructions if you'd like.</p>
+        <h3>ORDER LOGGED — AWAITING PAYMENT</h3>
+        <p class="order-no">Order Number: <span id="confirm-order">—</span></p>
+        <p><strong>Retain this number.</strong> It is required to match your payment to your order and will not be reissued.</p>
+        <p>Settle your order using one of the following methods. Printing will <strong>not</strong> commence until payment is received. Screenshot these instructions if you'd like.</p>
 
         <details class="pay-option" id="pay-venmo">
           <summary>Option A: Venmo</summary>
           <ol class="pay-steps">
             <li>Send exactly <code id="confirm-total">$25.00</code> to <strong><code id="venmo-user">@TBD</code></strong>.</li>
-            <li>In the payment note, enter <strong>only</strong> your requisition number (<code id="confirm-order-2">—</code>). <strong>Do not include university names, department titles, or the word "shirt."</strong></li>
+            <li>In the payment note, enter <strong>only</strong> your order number (<code id="confirm-order-2">—</code>). <strong>Do not include university names, department titles, or the word "shirt."</strong></li>
           </ol>
         </details>
 
@@ -200,7 +200,7 @@
             </div>
             <div class="pay-qr" id="pay-qr" hidden></div>
           </div>
-          <p>This amount is unique to your requisition and is how your payment is matched. <strong>Send it exactly.</strong></p>
+          <p>This amount is unique to your order and is how your payment is matched. <strong>Send it exactly.</strong></p>
           <ol class="pay-steps">
             <li>Open Venmo → Crypto tab → PayPal USD (PYUSD) → Buy. Buy at least <code><span class="crypto-amt">—</span></code> PYUSD, plus enough for any network fee shown in step 4.</li>
             <li>Tap the transfer arrows → Send → paste the address above.</li>
@@ -214,29 +214,33 @@
           </div>
         </details>
 
-        <p class="pay-after">Upon payment verification and fabrication (typically 5–7 business days), your garment will be deployed to a secure campus location. Photographic evidence and retrieval coordinates will be transmitted to your email.</p>
+        <p class="pay-after">Upon payment verification and printing (usually about 10 days), your shirt will be deployed to a secure campus location. Photographic evidence and retrieval coordinates will be transmitted to your email.</p>
       </div>
     </section>
 
     <!-- Example garment -->
     <figure class="example">
-      <img src="assets/1795900670537_image.png" alt="Example garment: white crewneck tee printed with the Institute of Parmesan &amp; Grating Sciences design">
+      <img src="assets/1795900670537_image.png" alt="Example shirt: white crewneck tee printed with the Institute of Parmesan &amp; Grating Sciences design">
     </figure>
 
     <!-- 5. FAQ -->
     <section class="section">
       <h2>Standard Operating Procedures</h2>
       <dl class="faq">
-        <dt>Q: Why can I not pay in cash or pick up my garment in person?</dt>
-        <dd>A: To preserve institutional neutrality and protect administrative personnel from unnecessary questioning, all transfers are conducted via asynchronous dead drops.</dd>
-        <dt>Q: Where are garments deployed?</dt>
-        <dd>A: Unmarked weather-resistant polymailers are placed in low-surveillance academic locations across campus—typically within library stacks, unsecured academic building alcoves, or exterior courtyard fixtures.</dd>
+        <dt>Q: Why can I not pay in cash or pick up my shirt in person?</dt>
+        <dd>A: To minimize institutional oversight and protect our personnel from unnecessary questioning, all transfers are conducted via asynchronous dead drops.</dd>
+        <dt>Q: What is a dead drop?</dt>
+        <dd>A: A hidden spot on campus where your shirt is left for you to pick up. Once it's placed, you'll get an email with a photo and directions to find it.</dd>
+        <dt>Q: Where are shirts deployed?</dt>
+        <dd>A: Unmarked, weatherproof bags are placed in low-surveillance academic locations across campus—typically within library stacks, unsecured academic building alcoves, or exterior courtyard fixtures.</dd>
         <dt>Q: What happens if someone else takes my package from the drop site?</dt>
         <dd>A: Once photographic proof of deployment and coordinates are dispatched to your email, custody transfers to the recipient. Prompt retrieval is advised.</dd>
         <dt>Q: Can I request a custom school, office, institute, or bureau?</dt>
         <dd>A: Yes. Select <code>REQ-CUSTOM</code> above. All custom titles are formatted to match official typographic hierarchy (<code>INSTITUTE of ...</code>, <code>OFFICE of ...</code>, <code>DEPARTMENT of ...</code>).</dd>
         <dt>Q: Are refunds or exchanges permitted?</dt>
-        <dd>A: No. All requisitions are final upon fabrication.</dd>
+        <dd>A: No. All orders are final once printing begins.</dd>
+        <dt>Q: How long will this site be up?</dt>
+        <dd>A: Unknown. It could go down at any point. Order now.</dd>
       </dl>
     </section>
 
@@ -246,7 +250,7 @@
     </footer>
 
   </main>
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=9"></script>
   <script src="festive.js?v=1"></script>
 </body>
 </html>
