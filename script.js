@@ -15,15 +15,15 @@
   var PYUSD_MINT = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo';   // PayPal USD on Solana
 
   // Catalog artwork. Status and price here are overridden by the database.
-  // img: an image in assets/, OR text: two lines drawn over the shared crest
-  //      (*word* = italic connector), e.g. ['DEPARTMENT *of* FELINE', 'PSYCHOLOGY']
+  // img: an image in assets/, OR overlay: an SVG of the department lines (made with gen_text.py,
+  //      type matched to REQ-04) laid over the shared crest
   var PRODUCTS = [
     { code: 'REQ-CUSTOM', name: 'Custom Departmental Designation', img: 'assets/1795815723521_image.png', custom: true },
     { code: 'REQ-01', name: 'Institute of Advanced Hippopotamus Studies', img: 'assets/1795815590243_image.png' },
     { code: 'REQ-02', name: 'Office of Intergalactic Affairs', img: 'assets/1795817441300_image.png', status: 'soldout' },
     { code: 'REQ-03', name: 'Center for Advanced Potato Development', img: 'assets/1795815639127_image.png' },
     { code: 'REQ-04', name: 'Institute of Parmesan & Grating Sciences', img: 'assets/1795815579103_image.png' },
-    { code: 'REQ-05', name: 'Department of Feline Psychology', text: ['DEPARTMENT *of* FELINE', 'PSYCHOLOGY'], status: 'low' },
+    { code: 'REQ-05', name: 'Department of Feline Psychology', overlay: 'assets/req-05-text.svg', status: 'low' },
     { code: 'REQ-06', name: 'Office of Undergraduate ChatGPT Detection', img: 'assets/1795817435198_image.png' },
     { code: 'REQ-07', name: 'Institute of Global Pathogen Dissemination', img: 'assets/1795815628636_image.png' },
     { code: 'REQ-08', name: 'Office of Non-Euclidean Banana Affairs', img: 'assets/1795815599060_image.png' },
@@ -87,19 +87,6 @@
 
   // ---------- catalog ----------
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function textArt(lines) {
-    var y = [671, 760], out = '';
-    lines.forEach(function (ln, i) {
-      var parts = ln.split(/(\*[^*]+\*)/).filter(Boolean), t = '';
-      parts.forEach(function (pt, k) {
-        if (pt.charAt(0) === '*') t += '<tspan font-style="italic" font-weight="400" font-size="101.4" letter-spacing="0">' + esc(pt.slice(1, -1)) + '</tspan>';
-        else t += (k > 0 && parts[k - 1].charAt(0) === '*') ? '<tspan dx="10">' + esc(pt) + '</tspan>' : esc(pt);
-      });
-      out += '<text x="600" y="' + y[i] + '">' + t + '</text>';
-    });
-    return '<svg viewBox="0 0 1200 896" aria-hidden="true"><rect x="0" y="597" width="1200" height="299" fill="#FFFFFF"/>' +
-      '<g fill="#051A44" font-family="\'EB Garamond\', Garamond, serif" font-weight="500" font-size="83.1" letter-spacing="3.3" text-anchor="middle">' + out + '</g></svg>';
-  }
   function ribbon(p) {
     if (p.status === 'soldout' && !unlocked[p.code]) return '<span class="ribbon ribbon-soldout">SOLD OUT</span>';
     if (p.status === 'low') return '<span class="ribbon ribbon-low">LOW STOCK</span>';
@@ -107,8 +94,9 @@
   }
   function renderCatalog() {
     catalog.innerHTML = PRODUCTS.map(function (p, i) {
-      var art = p.text
-        ? '<img src="' + CREST_IMG + '" alt="' + esc(p.code + ' design: ' + p.name) + '">' + textArt(p.text)
+      var art = p.overlay
+        ? '<img src="' + CREST_IMG + '" alt="' + esc(p.code + ' design: ' + p.name) + '">' +
+          '<img src="' + p.overlay + '" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%">'
         : '<img src="' + p.img + '" alt="' + esc(p.code + ' design: ' + p.name) + '">';
       var notify = (p.status === 'soldout' && !unlocked[p.code])
         ? '<div class="notify"><button type="button" class="notify-toggle" data-i="' + i + '">Notify me when restocked</button>' +
