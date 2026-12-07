@@ -243,7 +243,7 @@
     errorEl.hidden = true;
     var p = selectedProduct();
     if (!form.checkValidity() || !p || !isAvailable(p)) {
-      showError('Requisition incomplete. All required fields must be completed prior to submission.');
+      showError('Order incomplete. All required fields must be completed prior to submission.');
       form.reportValidity(); return;
     }
     submitBtn.disabled = true; submitBtn.textContent = 'PROCESSING…';
@@ -264,8 +264,8 @@
         confirmation.scrollIntoView({ block: 'start' });
       })
       .catch(function (err) {
-        showError('Requisition could not be transmitted. Please try again.');
-        submitBtn.disabled = false; submitBtn.textContent = 'SUBMIT REQUISITION';
+        showError('Order could not be transmitted. Please try again.');
+        submitBtn.disabled = false; submitBtn.textContent = 'SUBMIT ORDER';
       });
   });
 
