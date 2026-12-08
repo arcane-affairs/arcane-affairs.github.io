@@ -28,7 +28,10 @@
     { code: 'REQ-08', name: 'Office of Undergraduate AI Detection', img: 'assets/1795817435198_image.png', lines: ['OFFICE *of* UNDERGRADUATE', 'AI DETECTION'] },
     { code: 'REQ-09', name: 'Center for Advanced Potato Development', img: 'assets/1795815639127_image.png', lines: ['CENTER *for* ADVANCED', 'POTATO DEVELOPMENT'] },
     { code: 'REQ-10', name: 'Dept. of Intergalactic Affairs', img: 'assets/1795817441300_image.png', lines: ['DEPT. *of* INTERGALACTIC', 'AFFAIRS'] },
-    { code: 'REQ-11', name: 'Center for Neonatal Geroscience', img: 'assets/1795817376975_image.png', lines: ['CENTER *for* NEONATAL', 'GEROSCIENCE'] }
+    { code: 'REQ-11', name: 'Center for Neonatal Geroscience', img: 'assets/1795817376975_image.png', lines: ['CENTER *for* NEONATAL', 'GEROSCIENCE'] },
+    // Featured item: shown in its own section above the catalog (img is a full mockup, no lettering overlay)
+    { code: 'REQ-04-SW', name: 'Department of Feline Psychology Crewneck', img: 'assets/feline-crewneck.jpg', price: 50, featured: true, garment: 'sweatshirt',
+      desc: 'Heather grey crewneck sweatshirt. Front: the department crest. Back: a session in progress.' }
   ];
 
   // =====================================================================
@@ -185,8 +188,25 @@
     if (!artCache[p.code]) artCache[p.code] = lSVG(p.lines, lFit(p.lines).P);
     return artCache[p.code];
   }
+  function renderFeatured() {
+    var box = $('featured'); if (!box) return;
+    box.innerHTML = PRODUCTS.map(function (p, i) {
+      if (!p.featured || !p.live) return '';   // only once the database lists it
+      return '<article class="feat"><img src="' + p.img + '" alt="' + esc(p.name + ', front and back') + '">' +
+        '<div class="feat-info"><p class="req">' + esc(p.code) + '</p><h3>' + esc(p.name) + '</h3>' +
+        '<p class="feat-desc">' + esc(p.desc || '') + '</p><p class="price">' + priceHTML(p) + '</p>' +
+        (isAvailable(p) ? '<button type="button" class="card-add" data-add="' + i + '">ADD TO CART</button>' : '') + '</div></article>';
+    }).join('');
+    // the section stays hidden until its picture has loaded
+    var img = box.querySelector('img');
+    if (!img) $('featured-section').hidden = true;
+    if (img) img.onload = function () { $('featured-section').hidden = false; };
+    if (img && img.complete && img.naturalWidth) $('featured-section').hidden = false;
+  }
   function renderCatalog() {
+    renderFeatured();
     catalog.innerHTML = PRODUCTS.map(function (p, i) {
+      if (p.featured) return '';
       var faded = p.status === 'soldout' && !unlocked[p.code];
       var art = p.lines
         ? '<div style="position:relative;line-height:0' + (faded ? ';opacity:0.55' : '') + '">' +
@@ -211,6 +231,7 @@
     var current = designation.value;
     var html = '<option value="" disabled' + (current ? '' : ' selected') + '>— Select designation —</option>';
     PRODUCTS.forEach(function (p) {
+      if (p.featured && !p.live) return;
       var label = p.custom ? 'REQ-CUSTOM: Custom Institutional Title' : p.code + ': ' + p.name;
       var avail = isAvailable(p);
       var suffix = !avail ? ' (SOLD OUT)' : ' (' + money(finalPrice(p), true) + ')' + (p.status === 'low' ? ' (Low stock)' : '');
@@ -232,6 +253,7 @@
     unlockField.hidden = designation.value !== '__unlock';
     var custom = !!(p && p.custom);
     customField.hidden = !custom; customInput.required = custom;
+    $('size-helper').textContent = p && p.garment === 'sweatshirt' ? 'Unisex heather grey crewneck sweatshirt.' : 'Standard unisex heavyweight cotton crewneck tee.';
     if (!custom) customInput.value = '';
     updatePreview(); updateCounter();
     // with shirts in the cart, the shirt fields can be left empty
@@ -400,14 +422,16 @@
     cart.splice(Number(b.dataset.rm), 1); update();
   });
   // "Add to cart" on a design: a finished shirt on the form goes into the cart, then the form is filled with this design
-  catalog.addEventListener('click', function (e) {
+  function onAddClick(e) {
     var b = e.target.closest('[data-add]'); if (!b) return;
     var p = PRODUCTS[Number(b.dataset.add)];
     if (formItem() && cart.length < MAX_ITEMS) { cart.push(formItem()); }
     designation.value = p.code; sizeSel.value = ''; customInput.value = ''; update();
     $('requisition').scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(function () { (p.custom ? customInput : sizeSel).focus({ preventScroll: true }); }, 400);
-  });
+  }
+  catalog.addEventListener('click', onAddClick);
+  $('featured').addEventListener('click', onAddClick);
   customInput.addEventListener('input', function () { updatePreview(); updateCounter(); });
 
   // ---------- submit ----------
@@ -513,7 +537,7 @@
       (res[0] || []).forEach(function (row) { byCode[row.code] = row; });
       PRODUCTS.forEach(function (p) {
         var row = byCode[p.code]; if (!row) return;
-        p.status = row.status; p.price = Number(row.list_price);
+        p.status = row.status; p.price = Number(row.list_price); p.live = true;
       });
       var st = (res[1] || [])[0];
       if (st) { SALE = { active: !!st.sale_active, amount: Number(st.sale_amount) }; REFERRAL_DISCOUNT = Number(st.referral_discount);
