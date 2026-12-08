@@ -31,10 +31,13 @@
     { code: 'REQ-11', name: 'Center for Neonatal Geroscience', img: 'assets/1795817376975_image.png', lines: ['CENTER *for* NEONATAL', 'GEROSCIENCE'] },
     // Featured item: shown in its own section above the catalog (img is a full mockup, no lettering overlay)
     { code: 'REQ-04-SW', name: 'Department of Feline Psychology Crewneck', price: 50, featured: true, garment: 'sweatshirt',
-      // photo: front on the left half, back on the right half. First file that exists is used.
-      imgs: ['assets/feline-crewneck.jpg', 'assets/feline-crewneck-photo-hires.png'],
-      zoomImgs: ['assets/feline-crewneck-zoom.jpg', 'assets/feline-crewneck-photo-hires.png'], imgW: 2660, imgH: 1320,
-      views: [{ label: 'Front & back', x: 0, w: 1 }, { label: 'Front', x: 0, w: 0.5 }, { label: 'Back', x: 0.5, w: 0.5 }],
+      // pictures in the viewer; for each, the first file that exists is used (zoom: sharper file if there is one)
+      views: [
+        { label: 'Front & back', w: 2660, h: 1320, bg: '#D2D2D2',
+          imgs: ['assets/feline-crewneck.jpg', 'assets/feline-crewneck-photo-hires.png'],
+          zoomImgs: ['assets/feline-crewneck-zoom.jpg', 'assets/feline-crewneck-photo-hires.png'] },
+        { label: 'Back design', w: 2240, h: 1919, bg: '#FFFFFF', imgs: ['assets/feline-back-design.png'] }
+      ],
       desc: 'Heather grey crewneck sweatshirt. Front: the department crest. Back: a session in progress.' }
   ];
 
@@ -204,29 +207,34 @@
   var ZOOM = 2.5;
   function viewer(box, p) {
     var stage = box.querySelector('.gal-stage'), thumbs = box.querySelectorAll('[data-view]');
-    var st = { v: 0, src: null, zsrc: null, z: 1, fx: 0.5, fy: 0.5 };
+    var st = { v: -1, z: 1, fx: 0.5, fy: 0.5 };
     function paint() {
+      if (st.v < 0) return;
       var v = p.views[st.v], r = stage.getBoundingClientRect(), Sw = r.width, Sh = r.height;
-      var Dw = Sw / v.w * st.z, Dh = Dw * p.imgH / p.imgW;
-      var x = -((v.x + st.fx * v.w) * Dw - st.fx * Sw), y = -(st.fy * Dh - st.fy * Sh);
-      stage.style.backgroundImage = 'url("' + (st.z > 1 && st.zsrc ? st.zsrc : st.src) + '")';
+      var Dw = Sw * st.z, Dh = Dw * v.h / v.w;
+      stage.style.backgroundImage = 'url("' + (st.z > 1 && v.zsrc ? v.zsrc : v.src) + '")';
       stage.style.backgroundSize = Dw + 'px ' + Dh + 'px';
-      stage.style.backgroundPosition = x + 'px ' + y + 'px';
+      stage.style.backgroundPosition = -(st.fx * Dw - st.fx * Sw) + 'px ' + -(st.fy * Dh - st.fy * Sh) + 'px';
+      stage.style.backgroundColor = v.bg;
     }
     function setView(i) {
       st.v = i; st.z = 1; var v = p.views[i];
-      stage.style.setProperty('--ar', (v.w * p.imgW / p.imgH).toFixed(4));
+      stage.style.setProperty('--ar', (v.w / v.h).toFixed(4));
       stage.setAttribute('aria-label', p.name + ': ' + v.label.toLowerCase());
-      thumbs.forEach(function (t) { t.classList.toggle('on', Number(t.dataset.view) === i); t.setAttribute('aria-pressed', Number(t.dataset.view) === i); });
+      thumbs.forEach(function (t) { var on = Number(t.dataset.view) === i; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); });
       paint();
     }
     function focus(cx, cy) {
       var r = stage.getBoundingClientRect();
       st.fx = Math.min(1, Math.max(0, (cx - r.left) / r.width)); st.fy = Math.min(1, Math.max(0, (cy - r.top) / r.height));
     }
-    function loadZoom() { if (!st.zsrc) firstLoadable(p.zoomImgs, function (src) { st.zsrc = src; paint(); }); }
+    function loadZoom() {
+      var v = p.views[st.v];
+      if (v && v.zoomImgs && !v.zsrc && !v.zloading) { v.zloading = true; firstLoadable(v.zoomImgs, function (src) { v.zsrc = src; paint(); }); }
+    }
+    function zoomAt(cx, cy) { loadZoom(); st.z = ZOOM; focus(cx, cy); paint(); }
     thumbs.forEach(function (t) { t.addEventListener('click', function () { setView(Number(t.dataset.view)); }); });
-    stage.addEventListener('mousemove', function (e) { loadZoom(); st.z = ZOOM; focus(e.clientX, e.clientY); paint(); });
+    stage.addEventListener('mousemove', function (e) { zoomAt(e.clientX, e.clientY); });
     stage.addEventListener('mouseleave', function () { st.z = 1; paint(); });
     // touch: tap to zoom in at that spot, drag to pan, tap again to zoom out
     var moved = false;
@@ -238,24 +246,30 @@
     stage.addEventListener('touchend', function (e) {
       if (moved) return;
       e.preventDefault(); var t = e.changedTouches[0];
-      if (st.z === 1) { loadZoom(); st.z = ZOOM; focus(t.clientX, t.clientY); } else st.z = 1;
-      paint();
+      if (st.z === 1) zoomAt(t.clientX, t.clientY); else { st.z = 1; paint(); }
     });
     window.addEventListener('resize', paint);
-    firstLoadable(p.imgs, function (src) { st.src = src; $('featured-section').hidden = false; setView(st.v); });   // unhide first so the stage has a size
+    // each picture appears once its file loads; the first one to load becomes the main view
+    p.views.forEach(function (v, k) {
+      firstLoadable(v.imgs, function (src) {
+        v.src = src; box.querySelector('[data-view="' + k + '"]').hidden = false;
+        var pic = box.querySelector('[data-view="' + k + '"] .gal-pic'); pic.style.backgroundImage = 'url("' + src + '")';
+        if (st.v < 0 || k === 0) { $('featured-section').hidden = false; $('featured-jump').hidden = false; setView(k); }
+      });
+    });
   }
   function renderFeatured() {
     var box = $('featured'); if (!box) return;
     var i = -1, p = null;
     PRODUCTS.forEach(function (q, k) { if (q.featured && q.live && !p) { p = q; i = k; } });   // only once the database lists it
-    if (!p) { box.innerHTML = ''; $('featured-section').hidden = true; return; }
+    if (!p) { box.innerHTML = ''; $('featured-section').hidden = true; $('featured-jump').hidden = true; return; }
     if (!box.dataset.built) {                    // build the viewer once; later renders only refresh price and button
       box.dataset.built = '1';
       box.innerHTML = '<article class="feat"><div class="gal"><div class="gal-stage" role="img"></div>' +
         '<div class="gal-thumbs">' + p.views.map(function (v, k) {
-          return '<button type="button" class="gal-thumb" data-view="' + k + '"><span class="gal-pic" style="--ar:' + (v.w * p.imgW / p.imgH).toFixed(4) +
-            ';background-image:url(\'' + p.imgs[0] + '\'),url(\'' + p.imgs[1] + '\');background-size:' + (100 / v.w) + '% 100%;background-position:' + (v.w < 1 ? (v.x > 0 ? '100%' : '0%') : '0%') + ' 0"></span>' + esc(v.label) + '</button>';
-        }).join('') + '</div><p class="gal-hint">' + (('ontouchstart' in window) ? 'Tap the photo to zoom; drag to look around.' : 'Hover over the photo to zoom.') + '</p></div>' +
+          return '<button type="button" class="gal-thumb" data-view="' + k + '" hidden><span class="gal-pic" style="--ar:' + (v.w / v.h).toFixed(4) +
+            ';background-color:' + v.bg + '"></span>' + esc(v.label) + '</button>';
+        }).join('') + '</div><p class="gal-hint">' + (('ontouchstart' in window) ? 'Tap the picture to zoom; drag to look around.' : 'Hover over the picture to zoom.') + '</p></div>' +
         '<div class="feat-info"><p class="req">' + esc(p.code) + '</p><h3>' + esc(p.name) + '</h3>' +
         '<p class="feat-desc">' + esc(p.desc || '') + '</p><p class="price"></p><div class="feat-add"></div></div></article>';
       viewer(box, p);
@@ -492,6 +506,9 @@
   }
   catalog.addEventListener('click', onAddClick);
   $('featured').addEventListener('click', onAddClick);
+  $('featured-jump').addEventListener('click', function (e) {
+    e.preventDefault(); $('featured-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   customInput.addEventListener('input', function () { updatePreview(); updateCounter(); });
 
   // ---------- submit ----------
