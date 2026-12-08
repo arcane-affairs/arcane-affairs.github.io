@@ -258,6 +258,30 @@
       });
     });
   }
+  // ---------- example garment under the form: shows the shirt being ordered ----------
+  // The blank tee photo is 900x900; the design (1200x896 card space) sits on the chest at these spots (measured from the old photo).
+  var EX = { blank: null, left: 28.83, top: 18.09, width: 40.97 };
+  firstLoadable(['assets/tee-blank.png'], function (src) { EX.blank = src; updateExample(); });
+  function updateExample() {
+    var photo = $('ex-photo'), art = $('ex-art');
+    if (!photo || !EX.blank) return;                       // until the blank tee is uploaded, the old photo stays
+    var p = selectedProduct() || (cart.length ? productBy(cart[0].code) : null) || productBy('REQ-03');
+    if (p.featured) {                                     // the crewneck: show its own photo
+      var v = p.views[0];
+      if (v.src) { photo.src = v.src; art.hidden = true; photo.alt = 'Example: ' + p.name + ', front and back'; return; }
+      p = productBy('REQ-03');
+    }
+    var lines = p.lines, P = null;
+    if (p.custom) {
+      var t = (customInput.value || '').trim();
+      if (t && !titleBlocked(t)) { var best = lAuto(t); if (best.cap >= CAP_BLOCK) { lines = best.lines; P = best.P; } }
+    }
+    if (photo.getAttribute('src') !== EX.blank) photo.src = EX.blank;
+    art.style.left = EX.left + '%'; art.style.top = EX.top + '%'; art.style.width = EX.width + '%';
+    art.innerHTML = '<img src="' + p.img + '" alt="">' + lSVG(lines, P || lFit(lines).P);
+    art.hidden = false;
+    photo.alt = 'Example shirt: white crewneck tee printed with the ' + (p.custom ? 'custom' : p.name) + ' design';
+  }
   function renderFeatured() {
     var box = $('featured'); if (!box) return;
     var i = -1, p = null;
@@ -341,6 +365,7 @@
     lp = cents(lp); fp = cents(fp);
     totalEl.innerHTML = 'Total Due: ' + (fp < lp ? '<span class="price-old">' + money(lp, true) + '</span><span class="price-new">' + money(fp, true) + '</span>' : money(lp, true));
     totalInput.value = money(fp, true);
+    updateExample();
   }
   function renderCart() {
     cartBox.hidden = !cart.length;
@@ -509,7 +534,7 @@
   $('featured-jump').addEventListener('click', function (e) {
     e.preventDefault(); $('featured-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  customInput.addEventListener('input', function () { updatePreview(); updateCounter(); });
+  customInput.addEventListener('input', function () { updatePreview(); updateCounter(); updateExample(); });
 
   // ---------- submit ----------
   form.addEventListener('submit', function (e) {
