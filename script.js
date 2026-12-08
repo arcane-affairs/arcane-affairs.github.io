@@ -30,7 +30,11 @@
     { code: 'REQ-10', name: 'Dept. of Intergalactic Affairs', img: 'assets/1795817441300_image.png', lines: ['DEPT. *of* INTERGALACTIC', 'AFFAIRS'] },
     { code: 'REQ-11', name: 'Center for Neonatal Geroscience', img: 'assets/1795817376975_image.png', lines: ['CENTER *for* NEONATAL', 'GEROSCIENCE'] },
     // Featured item: shown in its own section above the catalog (img is a full mockup, no lettering overlay)
-    { code: 'REQ-04-SW', name: 'Department of Feline Psychology Crewneck', img: 'assets/feline-crewneck.jpg', price: 50, featured: true, garment: 'sweatshirt',
+    { code: 'REQ-04-SW', name: 'Department of Feline Psychology Crewneck', price: 50, featured: true, garment: 'sweatshirt',
+      // photo: front on the left half, back on the right half. First file that exists is used.
+      imgs: ['assets/feline-crewneck.jpg', 'assets/feline-crewneck-photo-hires.png'],
+      zoomImgs: ['assets/feline-crewneck-zoom.jpg', 'assets/feline-crewneck-photo-hires.png'], imgW: 2660, imgH: 1320,
+      views: [{ label: 'Front & back', x: 0, w: 1 }, { label: 'Front', x: 0, w: 0.5 }, { label: 'Back', x: 0.5, w: 0.5 }],
       desc: 'Heather grey crewneck sweatshirt. Front: the department crest. Back: a session in progress.' }
   ];
 
@@ -188,20 +192,76 @@
     if (!artCache[p.code]) artCache[p.code] = lSVG(p.lines, lFit(p.lines).P);
     return artCache[p.code];
   }
+  // ---------- featured item: photo viewer with front/back views and hover (or tap) zoom ----------
+  function firstLoadable(list, cb) {           // calls cb(src) with the first image that loads
+    var k = 0;
+    (function next() {
+      if (k >= list.length) return;
+      var im = new Image(), src = list[k++];
+      im.onload = function () { cb(src); }; im.onerror = next; im.src = src;
+    })();
+  }
+  var ZOOM = 2.5;
+  function viewer(box, p) {
+    var stage = box.querySelector('.gal-stage'), thumbs = box.querySelectorAll('[data-view]');
+    var st = { v: 0, src: null, zsrc: null, z: 1, fx: 0.5, fy: 0.5 };
+    function paint() {
+      var v = p.views[st.v], r = stage.getBoundingClientRect(), Sw = r.width, Sh = r.height;
+      var Dw = Sw / v.w * st.z, Dh = Dw * p.imgH / p.imgW;
+      var x = -((v.x + st.fx * v.w) * Dw - st.fx * Sw), y = -(st.fy * Dh - st.fy * Sh);
+      stage.style.backgroundImage = 'url("' + (st.z > 1 && st.zsrc ? st.zsrc : st.src) + '")';
+      stage.style.backgroundSize = Dw + 'px ' + Dh + 'px';
+      stage.style.backgroundPosition = x + 'px ' + y + 'px';
+    }
+    function setView(i) {
+      st.v = i; st.z = 1; var v = p.views[i];
+      stage.style.setProperty('--ar', (v.w * p.imgW / p.imgH).toFixed(4));
+      stage.setAttribute('aria-label', p.name + ': ' + v.label.toLowerCase());
+      thumbs.forEach(function (t) { t.classList.toggle('on', Number(t.dataset.view) === i); t.setAttribute('aria-pressed', Number(t.dataset.view) === i); });
+      paint();
+    }
+    function focus(cx, cy) {
+      var r = stage.getBoundingClientRect();
+      st.fx = Math.min(1, Math.max(0, (cx - r.left) / r.width)); st.fy = Math.min(1, Math.max(0, (cy - r.top) / r.height));
+    }
+    function loadZoom() { if (!st.zsrc) firstLoadable(p.zoomImgs, function (src) { st.zsrc = src; paint(); }); }
+    thumbs.forEach(function (t) { t.addEventListener('click', function () { setView(Number(t.dataset.view)); }); });
+    stage.addEventListener('mousemove', function (e) { loadZoom(); st.z = ZOOM; focus(e.clientX, e.clientY); paint(); });
+    stage.addEventListener('mouseleave', function () { st.z = 1; paint(); });
+    // touch: tap to zoom in at that spot, drag to pan, tap again to zoom out
+    var moved = false;
+    stage.addEventListener('touchstart', function () { moved = false; }, { passive: true });
+    stage.addEventListener('touchmove', function (e) {
+      if (st.z === 1) return;
+      e.preventDefault(); moved = true; var t = e.touches[0]; focus(t.clientX, t.clientY); paint();
+    }, { passive: false });
+    stage.addEventListener('touchend', function (e) {
+      if (moved) return;
+      e.preventDefault(); var t = e.changedTouches[0];
+      if (st.z === 1) { loadZoom(); st.z = ZOOM; focus(t.clientX, t.clientY); } else st.z = 1;
+      paint();
+    });
+    window.addEventListener('resize', paint);
+    firstLoadable(p.imgs, function (src) { st.src = src; $('featured-section').hidden = false; setView(st.v); });   // unhide first so the stage has a size
+  }
   function renderFeatured() {
     var box = $('featured'); if (!box) return;
-    box.innerHTML = PRODUCTS.map(function (p, i) {
-      if (!p.featured || !p.live) return '';   // only once the database lists it
-      return '<article class="feat"><img src="' + p.img + '" alt="' + esc(p.name + ', front and back') + '">' +
+    var i = -1, p = null;
+    PRODUCTS.forEach(function (q, k) { if (q.featured && q.live && !p) { p = q; i = k; } });   // only once the database lists it
+    if (!p) { box.innerHTML = ''; $('featured-section').hidden = true; return; }
+    if (!box.dataset.built) {                    // build the viewer once; later renders only refresh price and button
+      box.dataset.built = '1';
+      box.innerHTML = '<article class="feat"><div class="gal"><div class="gal-stage" role="img"></div>' +
+        '<div class="gal-thumbs">' + p.views.map(function (v, k) {
+          return '<button type="button" class="gal-thumb" data-view="' + k + '"><span class="gal-pic" style="--ar:' + (v.w * p.imgW / p.imgH).toFixed(4) +
+            ';background-image:url(\'' + p.imgs[0] + '\'),url(\'' + p.imgs[1] + '\');background-size:' + (100 / v.w) + '% 100%;background-position:' + (v.w < 1 ? (v.x > 0 ? '100%' : '0%') : '0%') + ' 0"></span>' + esc(v.label) + '</button>';
+        }).join('') + '</div><p class="gal-hint">' + (('ontouchstart' in window) ? 'Tap the photo to zoom; drag to look around.' : 'Hover over the photo to zoom.') + '</p></div>' +
         '<div class="feat-info"><p class="req">' + esc(p.code) + '</p><h3>' + esc(p.name) + '</h3>' +
-        '<p class="feat-desc">' + esc(p.desc || '') + '</p><p class="price">' + priceHTML(p) + '</p>' +
-        (isAvailable(p) ? '<button type="button" class="card-add" data-add="' + i + '">ADD TO CART</button>' : '') + '</div></article>';
-    }).join('');
-    // the section stays hidden until its picture has loaded
-    var img = box.querySelector('img');
-    if (!img) $('featured-section').hidden = true;
-    if (img) img.onload = function () { $('featured-section').hidden = false; };
-    if (img && img.complete && img.naturalWidth) $('featured-section').hidden = false;
+        '<p class="feat-desc">' + esc(p.desc || '') + '</p><p class="price"></p><div class="feat-add"></div></div></article>';
+      viewer(box, p);
+    }
+    box.querySelector('.price').innerHTML = priceHTML(p);
+    box.querySelector('.feat-add').innerHTML = isAvailable(p) ? '<button type="button" class="card-add" data-add="' + i + '">ADD TO CART</button>' : '';
   }
   function renderCatalog() {
     renderFeatured();
