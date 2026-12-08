@@ -65,7 +65,9 @@
   var confirmOrder = $('confirm-order'), confirmOrder2 = $('confirm-order-2');
   var promoInput = $('promo'), promoBtn = $('promo-btn'), promoMsg = $('promo-msg');
   var unlockField = $('unlock-field'), unlockInput = $('unlock'), unlockBtn = $('unlock-btn'), unlockMsg = $('unlock-msg');
-  var catalog = $('catalog');
+  var catalog = $('catalog'), sizeSel = $('size'), addBtn = $('add-btn');
+  var cartBox = $('cart'), cartList = $('cart-list'), cartAlso = $('cart-also');
+  var cart = [], MAX_ITEMS = 10;   // shirts already added: { code, size, title }
   var code = { type: '', name: '', pct: 0, discount: 0 };
   var unlocked = {}, unlockCodeUsed = '';
 
@@ -190,7 +192,8 @@
       return '<article class="card' + (p.status === 'soldout' && !unlocked[p.code] ? ' is-soldout' : '') + '">' +
         '<div class="card-art">' + art + ribbon(p) + '</div>' +
         '<p class="req">' + esc(p.code) + '</p><h3>' + esc(p.name) + '</h3>' +
-        '<p class="price">' + priceHTML(p) + '</p>' + notify + '</article>';
+        '<p class="price">' + priceHTML(p) + '</p>' + notify +
+        (isAvailable(p) ? '<button type="button" class="card-add" data-add="' + i + '">ADD TO CART</button>' : '') + '</article>';
     }).join('');
   }
 
@@ -214,6 +217,7 @@
   }
 
   // ---------- totals ----------
+  function productBy(c) { for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].code === c) return PRODUCTS[i]; return null; }
   function update() {
     var p = selectedProduct();
     unlockField.hidden = designation.value !== '__unlock';
@@ -221,9 +225,45 @@
     customField.hidden = !custom; customInput.required = custom;
     if (!custom) customInput.value = '';
     updatePreview(); updateCounter();
-    var ref = p || PRODUCTS[1];
-    totalEl.innerHTML = 'Total Due: ' + priceHTML(ref, true);
-    totalInput.value = money(finalPrice(ref), true);
+    // with shirts in the cart, the shirt fields can be left empty
+    var need = !cart.length || !!p;
+    designation.required = need; sizeSel.required = need;
+    renderCart();
+    var list = cart.map(function (it) { return productBy(it.code); }).concat(p ? [p] : []);
+    if (!list.length) list = [PRODUCTS[1]];
+    var lp = 0, fp = 0;
+    list.forEach(function (q) { lp += listPrice(q); fp += finalPrice(q); });
+    lp = cents(lp); fp = cents(fp);
+    totalEl.innerHTML = 'Total Due: ' + (fp < lp ? '<span class="price-old">' + money(lp, true) + '</span><span class="price-new">' + money(fp, true) + '</span>' : money(lp, true));
+    totalInput.value = money(fp, true);
+  }
+  function renderCart() {
+    cartBox.hidden = !cart.length;
+    cartAlso.hidden = !(cart.length && selectedProduct());
+    cartList.innerHTML = cart.map(function (it, i) {
+      var p = productBy(it.code);
+      return '<li><span class="ci-name"><b>' + esc(p.code) + '</b> ' + esc(p.custom ? '\u201C' + it.title + '\u201D' : p.name) +
+        ' \u00B7 ' + esc(it.size) + '</span><span class="ci-price">' + money(finalPrice(p), true) + '</span>' +
+        '<button type="button" class="cart-rm" data-rm="' + i + '">Remove</button></li>';
+    }).join('');
+  }
+  // the shirt currently filled in on the form, if it is complete
+  function formItem() {
+    var p = selectedProduct();
+    if (!p || !isAvailable(p) || !sizeSel.value) return null;
+    if (p.custom && (!customInput.value.trim() || !customInput.validity.valid)) return null;
+    return { code: p.code, size: sizeSel.value, title: p.custom ? customInput.value.trim() : null };
+  }
+  function clearShirtFields() { designation.value = ''; sizeSel.value = ''; customInput.value = ''; update(); }
+  function addToCart() {
+    errorEl.hidden = true;
+    var it = formItem();
+    if (!it) {
+      if (!selectedProduct()) designation.reportValidity(); else if (!sizeSel.value) sizeSel.reportValidity(); else customInput.reportValidity();
+      return false;
+    }
+    if (cart.length >= MAX_ITEMS) { showError('Orders are limited to ' + MAX_ITEMS + ' shirts.'); return false; }
+    cart.push(it); clearShirtFields(); return true;
   }
   function updateCounter() { counter.textContent = customInput.value.length + ' / ' + MAX + ' characters'; }
 
@@ -345,25 +385,39 @@
   function showError(msg) { errorEl.textContent = msg; errorEl.hidden = false; }
 
   designation.addEventListener('change', update);
+  addBtn.addEventListener('click', function () { if (addToCart()) designation.focus(); });
+  cartList.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rm]'); if (!b) return;
+    cart.splice(Number(b.dataset.rm), 1); update();
+  });
+  // "Add to cart" on a design: a finished shirt on the form goes into the cart, then the form is filled with this design
+  catalog.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-add]'); if (!b) return;
+    var p = PRODUCTS[Number(b.dataset.add)];
+    if (formItem() && cart.length < MAX_ITEMS) { cart.push(formItem()); }
+    designation.value = p.code; sizeSel.value = ''; customInput.value = ''; update();
+    $('requisition').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { (p.custom ? customInput : sizeSel).focus({ preventScroll: true }); }, 400);
+  });
   customInput.addEventListener('input', function () { updatePreview(); updateCounter(); });
 
   // ---------- submit ----------
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     errorEl.hidden = true;
-    var p = selectedProduct();
-    if (!form.checkValidity() || !p || !isAvailable(p)) {
+    var items = cart.slice(), p = selectedProduct(), it = formItem();
+    if (p && it) items.push(it);
+    if (!form.checkValidity() || !items.length || (p && !it)) {
       showError('Order incomplete. All required fields must be completed prior to submission.');
       form.reportValidity(); return;
     }
+    if (items.length > MAX_ITEMS) { showError('Orders are limited to ' + MAX_ITEMS + ' shirts.'); return; }
     submitBtn.disabled = true; submitBtn.textContent = 'PROCESSING…';
-    rpc('place_order', {
+    rpc('place_cart', {
       p_email: $('email').value.trim(),
-      p_product: p.code,
-      p_size: $('size').value,
-      p_custom_title: p.custom ? customInput.value.trim() : null,
+      p_items: items.map(function (x) { return { product: x.code, size: x.size, custom_title: x.title }; }),
       p_code: code.name || null,
-      p_unlock: unlocked[p.code] ? unlockCodeUsed : null
+      p_unlock: items.some(function (x) { return unlocked[x.code]; }) ? unlockCodeUsed : null
     })
       .then(function (r) {
         var total = Number(r.total);
