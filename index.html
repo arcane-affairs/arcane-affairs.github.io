@@ -58,6 +58,13 @@
     .pay-option { border: 1px solid #D0D7DE; background: #FFFFFF; margin: 0 0 12px; }
     .pay-option summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: #002D72; }
     .pay-option[open] summary { border-bottom: 1px solid #D0D7DE; }
+    .feat { border: 1px solid #D0D7DE; background: #FFFFFF; }
+    .feat img { display: block; width: 100%; height: auto; }
+    .feat-info { padding: 16px 20px 20px; border-top: 1px solid #D0D7DE; }
+    .feat-info h3 { margin: 4px 0 6px; font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--navy); }
+    .feat .price { font-size: 15px; }
+    .feat-desc { margin: 0 0 8px; font-size: 14px; color: #3D4752; }
+    .feat .card-add { max-width: 280px; margin-top: 10px; }
     .signal-line { margin: -4px 0 16px; font-size: 14px; }
     .pay-option > .pay-head { margin: 0; padding: 12px 16px; font-size: 16px; font-weight: 600; color: #002D72; border-bottom: 1px solid #D0D7DE; }
     .pay-option > *:not(summary) { margin-left: 16px; margin-right: 16px; }
@@ -111,6 +118,12 @@
       <p class="intro">For decades, the School of Auxiliary &amp; Arcane Affairs has quietly advanced knowledge in disciplines too important, or too unusual, for conventional academia. Through this portal, members of our community may obtain apparel representing the School's many academic divisions. If your division is not listed below, a custom designation may be requested.</p>
       <p class="site-notice"><strong>NOTICE:</strong> This site could be taken down at any moment. Order while you still can.</p>
     </header>
+
+    <!-- Featured item (generated from PRODUCTS entries marked featured; hidden until its picture loads) -->
+    <section class="section" id="featured-section" hidden>
+      <h2>Featured</h2>
+      <div id="featured"></div>
+    </section>
 
     <!-- 2. Catalog (cards are generated from the PRODUCTS list in script.js) -->
     <section class="section">
@@ -176,7 +189,7 @@
               <option>X-Large (XL)</option>
               <option>2X-Large (2XL)</option>
             </select>
-            <p class="helper">Standard unisex heavyweight cotton crewneck tee.</p>
+            <p class="helper" id="size-helper">Standard unisex heavyweight cotton crewneck tee.</p>
           </div>
 
           <div class="field">
@@ -285,7 +298,7 @@
     </footer>
 
   </main>
-  <script src="script.js?v=19"></script>
+  <script src="script.js?v=20"></script>
   <script src="festive.js?v=1"></script>
 </body>
 </html>
