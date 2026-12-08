@@ -82,6 +82,21 @@
     .custom-warn.is-block { border-left-color: #A6192E; background: #FBF1F2; color: #A6192E; }
     .pay-option [hidden] { display: none !important; }
     .pay-steps code, .pay-option p code { white-space: nowrap; }
+    /* cart */
+    .card { display: flex; flex-direction: column; }
+    .card .price { margin-bottom: 10px; }
+    .card-add { display: block; width: 100%; margin-top: auto; padding: 8px 12px; font-size: 11px; background: #FFFFFF; color: #002D72; }
+    .card-add:hover { background: #002D72; color: #FFFFFF; }
+    .btn-outline { background: #FFFFFF; color: #002D72; }
+    .cart { margin: 0 0 8px; }
+    .cart-head { margin: 0 0 6px; font-weight: 600; font-size: 13px; color: #002D72; }
+    .cart-list { list-style: none; margin: 0; padding: 0; border: 1px solid #D0D7DE; background: #FFFFFF; }
+    .cart-list li { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; font-size: 13px; }
+    .cart-list li + li { border-top: 1px solid #D0D7DE; }
+    .cart-list .ci-name { flex: 1; min-width: 0; }
+    .cart-list .ci-price { white-space: nowrap; }
+    .cart-rm { background: none; border: 0; padding: 0; color: #9A1C1C; font-size: 12px; font-weight: 600; letter-spacing: 0; text-decoration: underline; }
+    .cart-also { margin: 6px 0 0; font-size: 12px; color: #57606A; }
   </style>
 </head>
 <body>
@@ -162,6 +177,11 @@
           </div>
 
           <div class="field">
+            <button type="button" id="add-btn" class="btn-outline">+ ADD ANOTHER SHIRT</button>
+            <p class="helper">Ordering more than one? Add this shirt to your cart and fill in the next. One payment, one drop-off.</p>
+          </div>
+
+          <div class="field">
             <label for="promo">Promo Code</label>
             <div class="promo-row">
               <input type="text" id="promo" autocomplete="off" spellcheck="false">
@@ -173,6 +193,12 @@
           <input type="hidden" name="total" id="total-input" value="">
           <input type="hidden" name="order_number" id="order-input" value="">
           <input type="hidden" name="_subject" id="subject-input" value="">
+
+          <div class="cart" id="cart" hidden>
+            <p class="cart-head">In your cart</p>
+            <ul class="cart-list" id="cart-list"></ul>
+            <p class="cart-also" id="cart-also" hidden>Plus the shirt selected above.</p>
+          </div>
 
           <p class="total" id="total">Total Due: $28.00</p>
           <p class="error" id="form-error" role="alert" hidden></p>
@@ -260,7 +286,7 @@
     </footer>
 
   </main>
-  <script src="script.js?v=15"></script>
+  <script src="script.js?v=16"></script>
   <script src="festive.js?v=1"></script>
 </body>
 </html>
