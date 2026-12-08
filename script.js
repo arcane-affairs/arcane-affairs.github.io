@@ -10,7 +10,6 @@
   var CUSTOM_PRICE = 32;
   var SALE = { active: true, amount: 5 };
   var REFERRAL_DISCOUNT = 5;
-  var VENMO_USER = '';        // set in the database (settings.venmo_username)
   var WALLET = '';            // set in the database (settings.wallet_address); Option B stays hidden until set
   var PYUSD_MINT = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo';   // PayPal USD on Solana
 
@@ -493,11 +492,22 @@
     });
   });
 
+  // ---------- Signal ordering bot (username and optional link are set in the admin page) ----------
+  function showSignal(user, link) {
+    user = (user || '').trim().replace(/^@/, ''); link = (link || '').trim();
+    if (!user) return;
+    var el = $('signal-user'); el.textContent = '@' + user;
+    if (/^https:\/\/signal\.me\//.test(link)) {
+      var a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener';
+      el.parentNode.replaceChild(a, el); a.appendChild(el);
+    }
+  }
+
   // ---------- load live prices, stock and sale from the database ----------
   function loadLive() {
     Promise.all([
       api('products?select=code,list_price,status,is_custom'),
-      api('settings?select=sale_active,sale_amount,referral_discount,venmo_username,wallet_address&id=eq.1')
+      api('settings?select=sale_active,sale_amount,referral_discount,wallet_address,signal_username,signal_link&id=eq.1')
     ]).then(function (res) {
       var byCode = {};
       (res[0] || []).forEach(function (row) { byCode[row.code] = row; });
@@ -507,7 +517,7 @@
       });
       var st = (res[1] || [])[0];
       if (st) { SALE = { active: !!st.sale_active, amount: Number(st.sale_amount) }; REFERRAL_DISCOUNT = Number(st.referral_discount);
-        VENMO_USER = (st.venmo_username || '').trim(); WALLET = (st.wallet_address || '').trim(); }
+        WALLET = (st.wallet_address || '').trim(); showSignal(st.signal_username, st.signal_link); }
       rerender();
     }).catch(function () { /* keep fallbacks */ });
   }
