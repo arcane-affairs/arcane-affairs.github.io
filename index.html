@@ -58,6 +58,7 @@
     .pay-option { border: 1px solid #D0D7DE; background: #FFFFFF; margin: 0 0 12px; }
     .pay-option summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: #002D72; }
     .pay-option[open] summary { border-bottom: 1px solid #D0D7DE; }
+    .pay-option > .pay-head { margin: 0; padding: 12px 16px; font-size: 16px; font-weight: 600; color: #002D72; border-bottom: 1px solid #D0D7DE; }
     .pay-option > *:not(summary) { margin-left: 16px; margin-right: 16px; }
     .pay-option > p:first-of-type, .pay-option > ol:first-of-type { margin-top: 12px; }
     .pay-option > :last-child { margin-bottom: 14px; }
@@ -121,7 +122,7 @@
       <h2>How It Works</h2>
       <ol class="steps">
         <li><strong>Submit an order.</strong> Complete the form below with your email address, shirt designation, and size. You will be issued an order number. Retain it.</li>
-        <li><strong>Settle payment.</strong> Payment instructions appear immediately after you submit. Screenshot them if you'd like. Your order number serves as the payment reference. Printing begins once payment is received.</li>
+        <li><strong>Settle payment.</strong> Payment instructions appear immediately after you submit. Screenshot them if you'd like. Payment is in crypto, sent from Venmo's Crypto tab or any crypto wallet. Printing begins once payment is received.</li>
         <li><strong>Retrieve your shirt.</strong> Once payment is verified and your shirt is printed, it is placed at a dead-drop location on campus. Photographic evidence and retrieval coordinates are sent to your email.</li>
       </ol>
     </section>
@@ -212,18 +213,10 @@
         <h3>ORDER LOGGED — AWAITING PAYMENT</h3>
         <p class="order-no">Order Number: <span id="confirm-order">—</span></p>
         <p><strong>Retain this number.</strong> It is required to match your payment to your order and will not be reissued.</p>
-        <p>Settle your order using one of the following methods. Printing will <strong>not</strong> commence until payment is received. Screenshot these instructions if you'd like.</p>
+        <p>Settle your order by following the steps below. Printing will <strong>not</strong> commence until payment is received. Screenshot these instructions if you'd like.</p>
 
-        <details class="pay-option" id="pay-venmo">
-          <summary>Option A: Venmo</summary>
-          <ol class="pay-steps">
-            <li>Send exactly <code id="confirm-total">$25.00</code> to <strong><code id="venmo-user">@TBD</code></strong>.</li>
-            <li>In the payment note, enter <strong>only</strong> your order number (<code id="confirm-order-2">—</code>). <strong>Do not include university names, department titles, or the word "shirt."</strong></li>
-          </ol>
-        </details>
-
-        <details class="pay-option" id="pay-crypto" hidden>
-          <summary>Option B: Venmo Crypto (or any crypto wallet)</summary>
+        <div class="pay-option" id="pay-crypto" hidden>
+          <h4 class="pay-head">Pay with Venmo Crypto (or any crypto wallet)</h4>
           <p>Pay from your Venmo app's Crypto tab by sending PayPal USD (PYUSD).</p>
           <p>Send exactly <strong><code><span class="crypto-amt">—</span> PYUSD</code></strong> on the <strong>Solana</strong> network to:</p>
           <div class="pay-addr">
@@ -248,7 +241,7 @@
             <a class="pay-btn" href="venmo://">Open Venmo</a>
             <a class="pay-btn pay-btn-alt" id="wallet-link" href="#">Pay with a crypto wallet</a>
           </div>
-        </details>
+        </div>
 
         <p class="pay-after">Upon payment verification and printing (usually about 10 days), your shirt will be deployed to a secure campus location. Photographic evidence and retrieval coordinates will be transmitted to your email.</p>
       </div>
@@ -263,6 +256,8 @@
     <section class="section">
       <h2>FAQ</h2>
       <dl class="faq">
+        <dt>Q: Why do I have to pay in crypto?</dt>
+        <dd>A: We know it's annoying, but it's the only way to ensure the continued viability of this shop. We promise it's legit (ask your friends who have gotten shirts, or whoever you heard about this from; they will vouch).</dd>
         <dt>Q: Why can I not pay in cash or pick up my shirt in person?</dt>
         <dd>A: To minimize institutional oversight and protect our personnel from unnecessary questioning, all transfers are conducted via asynchronous dead drops.</dd>
         <dt>Q: What is a dead drop?</dt>
@@ -286,7 +281,7 @@
     </footer>
 
   </main>
-  <script src="script.js?v=17"></script>
+  <script src="script.js?v=18"></script>
   <script src="festive.js?v=1"></script>
 </body>
 </html>
