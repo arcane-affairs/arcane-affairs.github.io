@@ -60,9 +60,9 @@
   var form = $('req-form'), designation = $('designation'), customField = $('custom-field');
   var customInput = $('custom_title'), counter = $('counter'), totalEl = $('total');
   var totalInput = $('total-input'), errorEl = $('form-error'), submitBtn = $('submit-btn');
-  var formBox = $('form-box'), confirmation = $('confirmation'), confirmTotal = $('confirm-total');
+  var formBox = $('form-box'), confirmation = $('confirmation');
   var orderInput = $('order-input'), subjectInput = $('subject-input');
-  var confirmOrder = $('confirm-order'), confirmOrder2 = $('confirm-order-2');
+  var confirmOrder = $('confirm-order');
   var promoInput = $('promo'), promoBtn = $('promo-btn'), promoMsg = $('promo-msg');
   var unlockField = $('unlock-field'), unlockInput = $('unlock'), unlockBtn = $('unlock-btn'), unlockMsg = $('unlock-msg');
   var catalog = $('catalog'), sizeSel = $('size'), addBtn = $('add-btn');
@@ -431,8 +431,7 @@
     })
       .then(function (r) {
         var total = Number(r.total);
-        confirmTotal.textContent = money(total, true);
-        confirmOrder.textContent = r.order_number; confirmOrder2.textContent = r.order_number;
+        confirmOrder.textContent = r.order_number;
         showPayment(r);
         formBox.hidden = true; confirmation.hidden = false;
         confirmation.scrollIntoView({ block: 'start' });
@@ -449,7 +448,6 @@
   var cryptoAmount = '';
 
   function showPayment(r) {
-    if (VENMO_USER) $('venmo-user').textContent = '@' + VENMO_USER.replace(/^@/, '');
     var amt = r.crypto_amount != null ? Number(r.crypto_amount) : NaN;
     if (!(amt > 0)) { $('pay-crypto').hidden = true; return; }
     cryptoAmount = amt.toFixed(2);
