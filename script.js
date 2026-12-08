@@ -168,7 +168,17 @@
       });
     });
     return '<svg viewBox="0 0 1200 896" aria-hidden="true"><rect x="0" y="597" width="1200" height="299" fill="#FFFFFF"/>' +
-      '<g fill="#07183E">' + uses + '</g></svg>';
+      shieldSVG() + '<g fill="#07183E">' + uses + '</g></svg>';
+  }
+  // Shield drawn 5% smaller than in the artwork images, shrunk about its bottom tip (same as the print files):
+  // cover the image's shield, then redraw it from the image, scaled.
+  var SHIELD_IMG = 'assets/1795815590243_image.png', SHIELD = 0.95, shieldN = 0;
+  function shieldSVG() {
+    var id = 'wsShield' + (shieldN++);
+    return '<defs><clipPath id="' + id + '"><rect x="440" y="80" width="320" height="325"/></clipPath></defs>' +
+      '<rect x="440" y="80" width="320" height="325" fill="#FFFFFF"/>' +
+      '<g transform="translate(600 382.33) scale(' + SHIELD + ') translate(-600 -382.33)">' +
+      '<image href="' + SHIELD_IMG + '" width="1200" height="896" clip-path="url(#' + id + ')"/></g>';
   }
 
   var artCache = {};
