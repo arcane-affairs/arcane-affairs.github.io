@@ -612,22 +612,11 @@
     });
   })();
 
-  // ---------- Signal ordering bot (username and optional link are set in the admin page) ----------
-  function showSignal(user, link) {
-    user = (user || '').trim().replace(/^@/, ''); link = (link || '').trim();
-    if (!user) return;
-    var el = $('signal-user'); el.textContent = '@' + user;
-    if (/^https:\/\/signal\.me\//.test(link)) {
-      var a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener';
-      el.parentNode.replaceChild(a, el); a.appendChild(el);
-    }
-  }
-
   // ---------- load live prices, stock and sale from the database ----------
   function loadLive() {
     Promise.all([
       api('products?select=code,list_price,status,is_custom'),
-      api('settings?select=sale_active,sale_amount,referral_discount,signal_username,signal_link&id=eq.1')
+      api('settings?select=sale_active,sale_amount,referral_discount&id=eq.1')
     ]).then(function (res) {
       var byCode = {};
       (res[0] || []).forEach(function (row) { byCode[row.code] = row; });
@@ -636,8 +625,7 @@
         p.status = row.status; p.price = Number(row.list_price); p.live = true;
       });
       var st = (res[1] || [])[0];
-      if (st) { SALE = { active: !!st.sale_active, amount: Number(st.sale_amount) }; REFERRAL_DISCOUNT = Number(st.referral_discount);
-        showSignal(st.signal_username, st.signal_link); }
+      if (st) { SALE = { active: !!st.sale_active, amount: Number(st.sale_amount) }; REFERRAL_DISCOUNT = Number(st.referral_discount); }
       rerender();
     }).catch(function () { /* keep fallbacks */ });
   }

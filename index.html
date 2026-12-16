@@ -82,7 +82,6 @@
     .feat .price { font-size: 15px; }
     .feat-desc { margin: 0 0 8px; font-size: 14px; color: #3D4752; }
     .feat .card-add { max-width: 280px; margin-top: 10px; }
-    .signal-line { margin: -4px 0 16px; font-size: 14px; }
     .pay-option > .pay-head { margin: 0; padding: 12px 16px; font-size: 16px; font-weight: 600; color: #002D72; border-bottom: 1px solid #D0D7DE; }
     .pay-option > *:not(summary) { margin-left: 16px; margin-right: 16px; }
     .pay-option > p:first-of-type, .pay-option > ol:first-of-type { margin-top: 12px; }
@@ -169,7 +168,6 @@
     <!-- 3. Requisition Form -->
     <section class="section" id="requisition">
       <h2>Shirt Order Form</h2>
-      <p class="signal-line">Prefer Signal? Message our ordering bot: <strong id="signal-user">@TBD</strong></p>
       <div class="form-box" id="form-box">
         <form id="req-form" action="https://formspree.io/f/xrpqvbrl" method="POST" novalidate>
           <div class="field">
@@ -201,7 +199,7 @@
               <img src="assets/1795815723521_image.png" alt="Preview of your custom design">
             </div>
             <p class="custom-warn" id="custom-warn" role="status" hidden></p>
-            <p class="helper">Typeset verbatim beneath the main wordmark. No proofs will be issued prior to printing. The Office reserves the right to reject submissions that compromise operational security.</p>
+            <p class="helper">Typeset verbatim beneath the main wordmark. No proofs will be issued prior to printing. The Office reserves the right to reject submissions with inappropriate text.</p>
           </div>
 
           <div class="field">
@@ -288,8 +286,6 @@
         <dd>A: Venmo only, to <strong>@arcane-affairs</strong>. Put your order number in the payment note so we can match it to your order.</dd>
         <dt>Q: Why does the wording on this site sound weird?</dt>
         <dd>A: Idk, ask Dario.</dd>
-        <dt>Q: Why can I not pay in cash or pick up my shirt in person?</dt>
-        <dd>A: To minimize institutional oversight and protect our personnel from unnecessary questioning, all transfers are conducted via asynchronous dead drops.</dd>
         <dt>Q: What is a dead drop?</dt>
         <dd>A: A hidden spot on campus where your shirt is left for you to pick up. Once it's placed, you'll get an email with a photo and directions to find it.</dd>
         <dt>Q: Where are shirts deployed?</dt>
@@ -321,7 +317,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=24"></script>
+  <script src="script.js?v=25"></script>
   <script src="festive.js?v=1"></script>
 </body>
 </html>
