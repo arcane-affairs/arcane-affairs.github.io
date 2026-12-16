@@ -123,6 +123,13 @@
     .cart-list .ci-price { white-space: nowrap; }
     .cart-rm { background: none; border: 0; padding: 0; color: #9A1C1C; font-size: 12px; font-weight: 600; letter-spacing: 0; text-decoration: underline; }
     .cart-also { margin: 6px 0 0; font-size: 12px; color: #57606A; }
+    /* parody notice popup */
+    .notice-veil { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 20, 50, 0.55); }
+    .notice-veil[hidden] { display: none; }
+    .notice-box { max-width: 440px; width: 100%; background: #FFFFFF; border-top: 4px solid #002D72; padding: 22px 24px 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+    .notice-box h2 { margin: 0 0 10px; font-family: var(--serif); font-size: 18px; color: #002D72; }
+    .notice-box p { margin: 0 0 16px; font-size: 15px; }
+    .notice-box button { width: 100%; }
   </style>
 </head>
 <body>
@@ -154,7 +161,7 @@
       <h2>How It Works</h2>
       <ol class="steps">
         <li><strong>Submit an order.</strong> Complete the form below with your email address, shirt designation, and size. You will be issued an order number. Retain it.</li>
-        <li><strong>Settle payment.</strong> Payment instructions appear immediately after you submit. Screenshot them if you'd like. Payment is in crypto, sent from Venmo's Crypto tab or any crypto wallet. Printing begins once payment is received.</li>
+        <li><strong>Settle payment.</strong> Send your total on Venmo to <strong>@arcane-affairs</strong>, with your order number as the payment note. Printing begins once payment is received.</li>
         <li><strong>Retrieve your shirt.</strong> Once payment is verified and your shirt is printed, it is placed at a dead-drop location on campus. Photographic evidence and retrieval coordinates are sent to your email.</li>
       </ol>
     </section>
@@ -248,31 +255,16 @@
         <p><strong>Retain this number.</strong> It is required to match your payment to your order and will not be reissued.</p>
         <p>Settle your order by following the steps below. Printing will <strong>not</strong> commence until payment is received. Screenshot these instructions if you'd like.</p>
 
-        <div class="pay-option" id="pay-crypto" hidden>
-          <h4 class="pay-head">Pay with Venmo Crypto (or any crypto wallet)</h4>
-          <p>Pay from your Venmo app's Crypto tab by sending PayPal USD (PYUSD).</p>
-          <p>Send exactly <strong><code><span class="crypto-amt">—</span> PYUSD</code></strong> on the <strong>Solana</strong> network to:</p>
-          <div class="pay-addr">
-            <div class="pay-addr-main">
-              <code id="wallet-addr">—</code>
-              <div class="pay-copy">
-                <button type="button" class="copy-btn" data-copy="address">Copy address</button>
-                <button type="button" class="copy-btn" data-copy="amount">Copy amount</button>
-              </div>
-            </div>
-            <div class="pay-qr" id="pay-qr" hidden></div>
+        <div class="pay-option" id="pay-venmo">
+          <h4 class="pay-head">Pay with Venmo</h4>
+          <p>Send <strong id="pay-total">your total</strong> to <strong>@arcane-affairs</strong>.</p>
+          <p>In the &ldquo;What&rsquo;s this for?&rdquo; field, enter only your order number: <strong><code id="pay-order">—</code></strong></p>
+          <div class="pay-copy">
+            <button type="button" class="copy-btn" data-copy="order">Copy order number</button>
           </div>
-          <p>This amount is unique to your order and is how your payment is matched. <strong>Send it exactly.</strong></p>
-          <ol class="pay-steps">
-            <li>Open Venmo → Crypto tab → PayPal USD (PYUSD) → Buy. Buy at least <code><span class="crypto-amt">—</span></code> PYUSD, plus enough for any network fee shown in step 4.</li>
-            <li>Tap the transfer arrows → Send → paste the address above.</li>
-            <li>Choose the <strong>Solana</strong> network. Payments sent on any other network are lost.</li>
-            <li>Enter <code><span class="crypto-amt">—</span></code> as the amount, review the network fee, and send.</li>
-          </ol>
-          <p class="pay-note">First time sending crypto out of Venmo? Venmo will ask you to verify your identity. This usually takes a few minutes.</p>
+          <p class="pay-note">Payments without an order number can&rsquo;t be matched to an order.</p>
           <div class="pay-apps" id="pay-apps" hidden>
-            <a class="pay-btn" href="venmo://">Open Venmo</a>
-            <a class="pay-btn pay-btn-alt" id="wallet-link" href="#">Pay with a crypto wallet</a>
+            <a class="pay-btn" id="venmo-link" href="https://venmo.com/arcane-affairs">Open Venmo</a>
           </div>
         </div>
 
@@ -292,8 +284,8 @@
     <section class="section">
       <h2>FAQ</h2>
       <dl class="faq">
-        <dt>Q: Why do I have to pay in crypto?</dt>
-        <dd>A: We know it's annoying, but it's the only way to support the continued viability of this shop. You can pay in crypto through Venmo, and we promise it's legit (ask your friends who have gotten shirts, or whoever you heard about this from; they will vouch).</dd>
+        <dt>Q: How do I pay?</dt>
+        <dd>A: Venmo only, to <strong>@arcane-affairs</strong>. Put your order number in the payment note so we can match it to your order.</dd>
         <dt>Q: Why does the wording on this site sound weird?</dt>
         <dd>A: Idk, ask Dario.</dd>
         <dt>Q: Why can I not pay in cash or pick up my shirt in person?</dt>
@@ -319,7 +311,17 @@
     </footer>
 
   </main>
-  <script src="script.js?v=23"></script>
+
+  <!-- Parody notice (shown once per browser; see script.js) -->
+  <div class="notice-veil" id="parody-notice" hidden>
+    <div class="notice-box" role="dialog" aria-modal="true" aria-labelledby="parody-notice-title">
+      <h2 id="parody-notice-title">Notice from the Office of the Registrar</h2>
+      <p>The Wyman School does not exist, grants no degrees, and is not affiliated with or endorsed by JHU. This site is parody (but the shirts are real).</p>
+      <button type="button" id="parody-ok">I ACKNOWLEDGE</button>
+    </div>
+  </div>
+
+  <script src="script.js?v=24"></script>
   <script src="festive.js?v=1"></script>
 </body>
 </html>

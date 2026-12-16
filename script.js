@@ -6,12 +6,11 @@
   // =====================================================================
   var SUPABASE_URL = 'https://kxraoamserastokrokxj.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_N_hVRIvbXj1mg4GsaiL_4A_3v2-VQzl';   // public key, safe to publish
-  var LIST_PRICE = 28;
-  var CUSTOM_PRICE = 32;
+  var LIST_PRICE = 29;
+  var CUSTOM_PRICE = 33;
   var SALE = { active: true, amount: 5 };
   var REFERRAL_DISCOUNT = 5;
-  var WALLET = '';            // set in the database (settings.wallet_address); Option B stays hidden until set
-  var PYUSD_MINT = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo';   // PayPal USD on Solana
+  var VENMO_USER = 'arcane-affairs';
 
   // Catalog artwork. Status and price here are overridden by the database.
   // img: the artwork in assets/ (shield + wordmark; its own lettering is covered).
@@ -30,7 +29,7 @@
     { code: 'REQ-10', name: 'Dept. of Intergalactic Affairs', img: 'assets/1795817441300_image.png', lines: ['DEPT. *of* INTERGALACTIC', 'AFFAIRS'] },
     { code: 'REQ-11', name: 'Center for Neonatal Geroscience', img: 'assets/1795817376975_image.png', lines: ['CENTER *for* NEONATAL', 'GEROSCIENCE'] },
     // Featured item: shown in its own section above the catalog (img is a full mockup, no lettering overlay)
-    { code: 'REQ-04-SW', name: 'Department of Feline Psychology Crewneck', price: 50, featured: true, garment: 'sweatshirt',
+    { code: 'REQ-04-SW', name: 'Department of Feline Psychology Crewneck', price: 51, featured: true, garment: 'sweatshirt',
       // pictures in the viewer; for each, the first file that exists is used (zoom: sharper file if there is one)
       views: [
         { label: 'Front & back', w: 2660, h: 1320, bg: '#D2D2D2',
@@ -555,7 +554,6 @@
       p_unlock: items.some(function (x) { return unlocked[x.code]; }) ? unlockCodeUsed : null
     })
       .then(function (r) {
-        var total = Number(r.total);
         confirmOrder.textContent = r.order_number;
         showPayment(r);
         formBox.hidden = true; confirmation.hidden = false;
@@ -570,35 +568,17 @@
   // ---------- payment instructions ----------
   var isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
                 (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-  var cryptoAmount = '';
+  var orderNumber = '';
 
   function showPayment(r) {
-    var amt = r.crypto_amount != null ? Number(r.crypto_amount) : NaN;
-    if (!(amt > 0)) { $('pay-crypto').hidden = true; return; }
-    cryptoAmount = amt.toFixed(2);
-    document.querySelectorAll('.crypto-amt').forEach(function (el) { el.textContent = cryptoAmount; });
-    // No wallet saved yet: show the option with a TBD placeholder (like Venmo's @TBD), without the address tools.
-    $('wallet-addr').textContent = WALLET || 'TBD';
-    document.querySelector('.copy-btn[data-copy="address"]').hidden = !WALLET;
-    $('wallet-link').hidden = !WALLET;
-    if (WALLET) $('wallet-link').href = 'solana:' + WALLET + '?amount=' + cryptoAmount + '&spl-token=' + PYUSD_MINT;
+    orderNumber = String(r.order_number || '');
+    var total = Number(r.total);
+    $('pay-order').textContent = orderNumber || '—';
+    if (total > 0) $('pay-total').textContent = money(total, true);
+    // On phones, open the Venmo app with recipient, amount and note filled in.
+    $('venmo-link').href = 'venmo://paycharge?txn=pay&recipients=' + encodeURIComponent(VENMO_USER) +
+      (total > 0 ? '&amount=' + total.toFixed(2) : '') + '&note=' + encodeURIComponent(orderNumber);
     $('pay-apps').hidden = !isPhone;
-    if (!isPhone && WALLET) showQR(WALLET);
-    $('pay-crypto').hidden = false;
-  }
-
-  function showQR(text) {
-    var box = $('pay-qr');
-    function draw() {
-      box.innerHTML = '';
-      new window.QRCode(box, { text: text, width: 264, height: 264, correctLevel: window.QRCode.CorrectLevel.M });
-      box.hidden = false;
-    }
-    if (window.QRCode) return draw();
-    var s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-    s.onload = draw;
-    document.head.appendChild(s);
   }
 
   function copyText(text) {
@@ -612,11 +592,25 @@
   confirmation.addEventListener('click', function (e) {
     var btn = e.target.closest('.copy-btn'); if (!btn) return;
     var label = btn.textContent;
-    copyText(btn.dataset.copy === 'address' ? WALLET : cryptoAmount).then(function () {
+    copyText(orderNumber).then(function () {
       btn.textContent = 'Copied';
       setTimeout(function () { btn.textContent = label; }, 1500);
     });
   });
+
+  // ---------- parody notice (once per browser) ----------
+  (function () {
+    var KEY = 'parodyNoticeOk', box = $('parody-notice'), ok = $('parody-ok');
+    if (!box || !ok) return;
+    var seen = false;
+    try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
+    if (seen) return;
+    box.hidden = false; ok.focus();
+    ok.addEventListener('click', function () {
+      box.hidden = true;
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    });
+  })();
 
   // ---------- Signal ordering bot (username and optional link are set in the admin page) ----------
   function showSignal(user, link) {
@@ -633,7 +627,7 @@
   function loadLive() {
     Promise.all([
       api('products?select=code,list_price,status,is_custom'),
-      api('settings?select=sale_active,sale_amount,referral_discount,wallet_address,signal_username,signal_link&id=eq.1')
+      api('settings?select=sale_active,sale_amount,referral_discount,signal_username,signal_link&id=eq.1')
     ]).then(function (res) {
       var byCode = {};
       (res[0] || []).forEach(function (row) { byCode[row.code] = row; });
@@ -643,7 +637,7 @@
       });
       var st = (res[1] || [])[0];
       if (st) { SALE = { active: !!st.sale_active, amount: Number(st.sale_amount) }; REFERRAL_DISCOUNT = Number(st.referral_discount);
-        WALLET = (st.wallet_address || '').trim(); showSignal(st.signal_username, st.signal_link); }
+        showSignal(st.signal_username, st.signal_link); }
       rerender();
     }).catch(function () { /* keep fallbacks */ });
   }
