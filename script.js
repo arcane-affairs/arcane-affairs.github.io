@@ -21,7 +21,6 @@
     { code: 'REQ-02', name: 'Office of Hyperspace Exploration', img: 'assets/1795817457095_image.png', status: 'soldout', lines: ['OFFICE *of* HYPERSPACE', 'EXPLORATION'] },
     { code: 'REQ-03', name: 'Institute of Parmesan & Grating Sciences', img: 'assets/1795815579103_image.png', lines: ['INSTITUTE *of* PARMESAN', '& GRATING SCIENCES'] },
     { code: 'REQ-04', name: 'Department of Feline Psychology', img: 'assets/1795815590243_image.png', status: 'low', lines: ['DEPARTMENT *of* FELINE', 'PSYCHOLOGY'] },
-    { code: 'REQ-05', name: 'Center for Pathogen Dissemination', img: 'assets/1795815628636_image.png', lines: ['CENTER *for* PATHOGEN', 'DISSEMINATION'] },
     { code: 'REQ-06', name: 'Interdimensional Studies', img: 'assets/1795817511330_image.png', lines: ['INTERDIMENSIONAL', 'STUDIES'] },
     { code: 'REQ-07', name: 'Office of Non-Euclidean Banana Affairs', img: 'assets/1795815599060_image.png', lines: ['OFFICE *of* NON-EUCLIDEAN', 'BANANA AFFAIRS'] },
     { code: 'REQ-08', name: 'Office of Undergraduate AI Detection', img: 'assets/1795817435198_image.png', lines: ['OFFICE *of* UNDERGRADUATE', 'AI DETECTION'] },
