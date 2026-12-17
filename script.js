@@ -550,7 +550,8 @@
       p_email: $('email').value.trim(),
       p_items: items.map(function (x) { return { product: x.code, size: x.size, custom_title: x.title }; }),
       p_code: code.name || null,
-      p_unlock: items.some(function (x) { return unlocked[x.code]; }) ? unlockCodeUsed : null
+      p_unlock: items.some(function (x) { return unlocked[x.code]; }) ? unlockCodeUsed : null,
+      p_location: $('location').value
     })
       .then(function (r) {
         confirmOrder.textContent = r.order_number;

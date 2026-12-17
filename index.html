@@ -177,6 +177,17 @@
           </div>
 
           <div class="field">
+            <label for="location">Preferred Location</label>
+            <select id="location" name="location" required>
+              <option value="" disabled selected>— Select location —</option>
+              <option value="Homewood">Homewood</option>
+              <option value="East Baltimore">East Baltimore</option>
+              <option value="Bayview">Bayview</option>
+            </select>
+            <p class="helper">Campus at which your dead drop will be deployed.</p>
+          </div>
+
+          <div class="field">
             <label for="designation">Shirt Designation</label>
             <select id="designation" name="designation" required></select>
           </div>
@@ -317,7 +328,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=27"></script>
+  <script src="script.js?v=28"></script>
   <script src="festive.js?v=1"></script>
 </body>
 </html>
