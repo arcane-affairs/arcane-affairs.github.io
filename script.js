@@ -87,7 +87,12 @@
     var lp = listPrice(p), best = { kind: '', off: 0 };
     function consider(kind, off) { if (off > best.off) best = { kind: kind, off: cents(off) }; }
     if (SALE.active) consider('sale', SALE.amount);
-    if (code.type === 'promo') consider('promo', lp * code.pct);
+    if (code.type === 'promo') {
+      // a stacking code (e.g. BRIAN10) takes its % off the sale price; others compete with the sale
+      var saleOff = SALE.active ? SALE.amount : 0;
+      if (code.stacks) consider('sale+promo', saleOff + Math.round((lp - saleOff) * code.pct * 100) / 100);
+      else consider('promo', lp * code.pct);
+    }
     if (code.type === 'referral') consider('referral', code.discount || REFERRAL_DISCOUNT);
     return best;
   }
@@ -442,8 +447,8 @@
     promoBtn.disabled = true;
     rpc('check_code', { p_code: c }).then(function (r) {
       if (r && r.type === 'promo') {
-        code = { type: 'promo', name: r.code, pct: Number(r.pct), discount: 0 };
-        promoMsg.textContent = 'Discount code ' + r.code + ' authorized: ' + Math.round(code.pct * 100) + '% off';
+        code = { type: 'promo', name: r.code, pct: Number(r.pct), discount: 0, stacks: !!r.stacks };
+        promoMsg.textContent = 'Discount code ' + r.code + ' authorized: ' + Math.round(code.pct * 100) + '% off' + (code.stacks && SALE.active ? ', on top of the sale' : '');
       } else if (r && r.type === 'referral') {
         code = { type: 'referral', name: r.code, pct: 0, discount: Number(r.discount) };
         promoMsg.textContent = 'Discount code ' + r.code + ' authorized: ' + money(code.discount) + ' off';
@@ -598,18 +603,12 @@
     });
   });
 
-  // ---------- parody notice (once per browser) ----------
+  // ---------- parody notice (every visit) ----------
   (function () {
-    var KEY = 'parodyNoticeOk', box = $('parody-notice'), ok = $('parody-ok');
+    var box = $('parody-notice'), ok = $('parody-ok');
     if (!box || !ok) return;
-    var seen = false;
-    try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
-    if (seen) return;
     box.hidden = false; ok.focus();
-    ok.addEventListener('click', function () {
-      box.hidden = true;
-      try { localStorage.setItem(KEY, '1'); } catch (e) {}
-    });
+    ok.addEventListener('click', function () { box.hidden = true; });
   })();
 
   // ---------- load live prices, stock and sale from the database ----------
