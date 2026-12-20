@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WSAAA Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#002D72; --slate:#F4F6F9; --border:#D0D7DE; --text:#1F2328; --muted:#57606A; --red:#C8102E; --green:#1A7F37; --amber:#F2A900;
+          --serif:"Libre Baskerville", Georgia, serif; --sans:"Inter","Helvetica Neue",Arial,sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:var(--sans); font-size:14px; color:var(--text); background:#fff; }
+  header.top { background:var(--navy); color:#fff; padding:14px 20px; display:flex; align-items:center; gap:16px; }
+  header.top h1 { font-family:var(--serif); font-size:18px; margin:0; font-weight:700; }
+  header.top .sp { flex:1; }
+  header.top button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px; }
+  nav.tabs { display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:18px; flex-wrap:wrap; }
+  nav.tabs button { background:none; border:0; border-bottom:3px solid transparent; color:var(--muted); font-weight:600; padding:10px 14px; border-radius:0; }
+  nav.tabs button.on { color:var(--navy); border-bottom-color:var(--navy); }
+  nav.tabs .badge { background:var(--red); color:#fff; border-radius:10px; padding:1px 7px; font-size:11px; margin-left:6px; }
+  button { font-family:var(--sans); font-size:13px; font-weight:600; padding:8px 14px; border:1px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; border-radius:4px; }
+  button.ghost { background:#fff; color:var(--navy); }
+  button.ok { background:var(--green); border-color:var(--green); }
+  button.del { background:#fff; color:var(--red); border-color:var(--red); margin-left:auto; }
+  button.done { background:#fff; color:var(--green); border-color:var(--green); }
+  button.small { padding:5px 10px; font-size:12px; }
+  button:disabled { opacity:.5; cursor:default; }
+  input, select, textarea { font-family:var(--sans); font-size:13px; padding:7px 9px; border:1px solid var(--border); border-radius:4px; }
+  h2 { font-family:var(--serif); color:var(--navy); font-size:19px; font-weight:400; margin:0 0 14px; }
+  .muted { color:var(--muted); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .chips button { background:#fff; color:var(--muted); border:1px solid var(--border); border-radius:16px; padding:6px 12px; }
+  .chips button.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .order { border:1px solid var(--border); border-radius:6px; padding:14px; margin-bottom:10px; display:grid; grid-template-columns: 1fr auto; gap:10px; }
+  .order .num { font-family:var(--serif); font-weight:700; color:var(--navy); font-size:16px; }
+  .order .meta { font-size:12px; color:var(--muted); }
+  .order .what { margin:6px 0 2px; font-weight:600; }
+  .order .title { background:#FFF8E1; padding:2px 6px; border-radius:3px; }
+  .order .money { font-size:15px; font-weight:700; }
+  .order .actions { display:flex; flex-direction:column; gap:6px; align-items:stretch; min-width:150px; }
+  .order textarea { width:100%; min-height:34px; margin-top:8px; resize:vertical; }
+  .pill.archived { background:#eee; color:#555; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; margin-right:4px; }
+  .pill.unpaid { background:#FDECEA; color:var(--red); } .pill.paid { background:#E6F4EA; color:var(--green); }
+  .pill.printed { background:#E8EEF8; color:var(--navy); } .pill.delivered { background:#EEE; color:#333; }
+  table { border-collapse:collapse; width:100%; margin-bottom:18px; }
+  th, td { border-bottom:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:middle; }
+  th { background:var(--slate); font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-bottom:20px; }
+  .card { border:1px solid var(--border); border-radius:6px; padding:14px; }
+  .card .k { font-size:12px; color:var(--muted); } .card .v { font-size:22px; font-weight:700; margin-top:4px; }
+  .card.hl .v { color:var(--red); }
+  .box { background:var(--slate); border:1px solid var(--border); border-radius:6px; padding:16px; margin-bottom:18px; }
+  #login { max-width:360px; margin:80px auto; }
+  #login input { width:100%; margin-bottom:10px; }
+  .msg { padding:10px 12px; border-radius:4px; margin:10px 0; font-weight:600; }
+  .msg.bad { background:#FDECEA; color:var(--red); } .msg.ok { background:#E6F4EA; color:var(--green); }
+  .toast { position:fixed; bottom:20px; right:20px; background:var(--text); color:#fff; padding:10px 14px; border-radius:6px; font-weight:600; opacity:0; transition:opacity .2s; }
+  .toast.show { opacity:1; }
+  .hidden { display:none !important; }
+  .order .loc { margin-top:6px; font-weight:600; }
+  .order .loc span { background:#E8EEF8; color:var(--navy); padding:2px 8px; border-radius:10px; }
+  .order .loc .none { background:#eee; color:var(--muted); font-weight:500; }
+  table.items { margin:8px 0 6px; font-size:13px; }
+  table.items td { padding:5px 8px; }
+  table.items tr:last-child td { border-bottom:0; }
+  .order .pay { margin-top:6px; padding:8px 10px; border-radius:4px; background:var(--slate); }
+  .order .pay.paid { background:#E6F4EA; }
+  .order .pay code, .match code { font-size:14px; font-weight:700; color:var(--navy); }
+  .match { margin-top:10px; padding:10px 12px; border:1px solid var(--border); border-radius:4px; background:#fff; }
+  .warn { color:var(--red); font-weight:700; } .good { color:var(--green); font-weight:700; }
+</style>
+</head>
+<body>
+
+<div id="login" class="hidden">
+  <h2>WSAAA Admin</h2>
+  <p class="muted">Sign in with the shop's admin account.</p>
+  <form id="login-form">
+    <input type="email" id="li-email" placeholder="Email" autocomplete="username" required>
+    <input type="password" id="li-pass" placeholder="Password" autocomplete="current-password" required>
+    <button type="submit" style="width:100%">Sign in</button>
+  </form>
+  <div id="login-msg"></div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <h1>WSAAA Admin</h1>
+    <span class="muted" style="color:#C9D3E6" id="updated"></span>
+    <span class="sp"></span>
+    <button class="small" id="refresh">Refresh</button>
+    <button class="small" id="csv">Download orders CSV</button>
+    <button class="small" id="logout">Sign out</button>
+  </header>
+  <div class="wrap">
+    <nav class="tabs" id="tabs"></nav>
+    <section id="view"></section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var URL_ = 'https://kxraoamserastokrokxj.supabase.co';
+  var KEY = 'sb_publishable_N_hVRIvbXj1mg4GsaiL_4A_3v2-VQzl';
+  var SIZES = ['Small (S)', 'Medium (M)', 'Large (L)', 'X-Large (XL)', '2X-Large (2XL)'];
+  var SHORT = { 'Small (S)': 'S', 'Medium (M)': 'M', 'Large (L)': 'L', 'X-Large (XL)': 'XL', '2X-Large (2XL)': '2XL' };
+  var S = { session: null, all: [], orders: [], products: [], settings: null, promos: [], referrers: [], unlocks: [], restock: [],
+            tab: 'orders', filter: 'unpaid', q: '', vmNote: '', vmAmt: '' };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function usd(n) { return '$' + Number(n || 0).toFixed(2); }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 1800); }
+  function fmtDate(s) { var d = new Date(s); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+
+  // ---------------- auth ----------------
+  function saveSession(s) { S.session = s; if (s) sessionStorage.setItem('wsaaa_admin', JSON.stringify(s)); else sessionStorage.removeItem('wsaaa_admin'); }
+  function authCall(grant, body) {
+    return fetch(URL_ + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error_description || d.msg || d.message || 'Sign-in failed'); return d; }); })
+      .then(function (d) { saveSession({ access: d.access_token, refresh: d.refresh_token, exp: Date.now() + (d.expires_in - 60) * 1000, email: d.user && d.user.email }); });
+  }
+  function ensureFresh() {
+    if (!S.session) return Promise.reject(new Error('signed out'));
+    if (Date.now() < S.session.exp) return Promise.resolve();
+    return authCall('refresh_token', { refresh_token: S.session.refresh }).catch(function (e) { showLogin('Session expired. Please sign in again.'); throw e; });
+  }
+  function db(method, path, body, extra) {
+    return ensureFresh().then(function () {
+      var h = { apikey: KEY, Authorization: 'Bearer ' + S.session.access, 'Content-Type': 'application/json' };
+      if (method !== 'GET') h.Prefer = 'return=representation';
+      if (extra) for (var k in extra) h[k] = extra[k];
+      return fetch(URL_ + '/rest/v1/' + path, { method: method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+    }).then(function (r) {
+      return r.text().then(function (t) { var d = t ? JSON.parse(t) : null; if (!r.ok) throw new Error((d && d.message) || ('Error ' + r.status)); return d; });
+    });
+  }
+
+  function showLogin(msg) {
+    $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+    $('login-msg').innerHTML = msg ? '<div class="msg bad">' + esc(msg) + '</div>' : '';
+  }
+  $('login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('login-msg').innerHTML = '<p class="muted">Signing in…</p>';
+    authCall('password', { email: $('li-email').value.trim(), password: $('li-pass').value })
+      .then(function () { $('li-pass').value = ''; return start(); })
+      .catch(function (err) { showLogin(err.message); });
+  });
+  $('logout').addEventListener('click', function () {
+    var tok = S.session && S.session.access;
+    saveSession(null);
+    if (tok) fetch(URL_ + '/auth/v1/logout', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tok } });
+    showLogin();
+  });
+
+  // ---------------- data ----------------
+  function loadAll() {
+    return Promise.all([
+      db('GET', 'orders?select=*&order=created_at.desc'),
+      db('GET', 'products?select=*&order=sort'),
+      db('GET', 'settings?select=*&id=eq.1'),
+      db('GET', 'promo_codes?select=*&order=code'),
+      db('GET', 'referrers?select=*&order=code'),
+      db('GET', 'unlock_codes?select=*&order=code'),
+      db('GET', 'restock_signups?select=*&order=created_at')
+    ]).then(function (r) {
+      S.all = r[0]; splitOrders(); S.products = r[1]; S.settings = r[2][0]; S.promos = r[3]; S.referrers = r[4]; S.unlocks = r[5]; S.restock = r[6];
+      $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      render();
+    });
+  }
+
+  function start() {
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    return fetch(URL_ + '/rest/v1/rpc/is_admin', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + S.session.access, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.json(); })
+      .then(function (ok) {
+        if (ok !== true) { saveSession(null); showLogin('This account is not authorized as the shop admin.'); return; }
+        return loadAll();
+      }).catch(function (e) { showLogin(e.message); });
+  }
+  $('refresh').addEventListener('click', function () { loadAll().then(function () { toast('Refreshed'); }); });
+  setInterval(function () { if (S.session && !document.hidden && !$('app').classList.contains('hidden')) loadAll().catch(function () {}); }, 60000);
+
+  // Archived orders stay in the database (S.all) but are left out of every list, count, total and payment match (S.orders).
+  function splitOrders() { S.orders = S.all.filter(function (o) { return !o.archived; }); }
+  function patchOrder(id, fields) {
+    return db('PATCH', 'orders?id=eq.' + id, fields).then(function (rows) {
+      var o = rows[0]; S.all = S.all.map(function (x) { return x.id === o.id ? o : x; }); splitOrders(); render(); return o;
+    }).catch(function (e) { toast('Error: ' + e.message); });
+  }
+
+  // ---------------- tabs ----------------
+  var TABS = [['orders', 'Orders'], ['print', 'To Print'], ['money', 'Money'], ['referrals', 'Referrals'], ['restock', 'Restock'], ['stock', 'Stock & Codes']];
+  function renderTabs() {
+    var unpaid = groups(S.orders).filter(function (g) { return !gPaid(g); }).length;
+    var toPrint = S.orders.filter(function (o) { return o.paid && !o.printed; }).length;
+    $('tabs').innerHTML = TABS.map(function (t) {
+      var b = t[0] === 'orders' && unpaid ? '<span class="badge">' + unpaid + '</span>' : t[0] === 'print' && toPrint ? '<span class="badge">' + toPrint + '</span>' : '';
+      return '<button data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + b + '</button>';
+    }).join('');
+  }
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (b) { S.tab = b.dataset.tab; render(); } });
+
+  function render() {
+    renderTabs();
+    var v = $('view');
+    ({ orders: viewOrders, print: viewPrint, money: viewMoney, referrals: viewReferrals, restock: viewRestock, stock: viewStock })[S.tab](v);
+  }
+
+  // ---------------- Orders ----------------
+  // One card per order number: a buyer pays the whole order with one Venmo payment (note = order number),
+  // and all its shirts are dropped off together. Each shirt is still its own row in the database.
+  function groups(list) {
+    var by = {}, out = [];
+    list.forEach(function (o) { if (!by[o.order_number]) { by[o.order_number] = []; out.push(by[o.order_number]); } by[o.order_number].push(o); });
+    out.forEach(function (g) { g.sort(function (a, b) { return (a.item_no || 0) - (b.item_no || 0); }); });
+    return out;
+  }
+  function gTotal(g) { return sum(g, function (o) { return o.total; }); }
+  function gReceived(g) { return sum(g, function (o) { return o.amount_received != null ? o.amount_received : o.total; }); }
+  function gPaid(g) { return g.every(function (o) { return o.paid; }); }
+  function gPrinted(g) { return g.every(function (o) { return o.printed; }); }
+  function gDelivered(g) { return g.every(function (o) { return o.delivered; }); }
+  function gLocation(g) { for (var i = 0; i < g.length; i++) if (g[i].preferred_location) return g[i].preferred_location; return ''; }
+  function discLabel(o) {
+    var k = o.discount_kind || '';
+    if (k === 'sale+promo') return 'sale + ' + (o.code || 'promo');
+    if (k === 'promo' || k === 'referral') return (o.code || k) + (k === 'referral' ? ' (referral)' : '');
+    return k;
+  }
+  function norm(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  // Finds orders whose number appears in a Venmo note ("R-A52TVC", "r a52tvc" and "A52TVC" all work)
+  function findByNote(note) {
+    var n = norm(note); if (n.length < 6) return [];
+    return groups(S.orders).filter(function (g) { var k = norm(g[0].order_number); return n.indexOf(k) >= 0 || n.indexOf(k.slice(1)) >= 0; });
+  }
+  // Applies fields to every shirt in an order. fn(row, index) returns that row's fields.
+  function patchRows(rows, fn) {
+    return Promise.all(rows.map(function (o, i) { return db('PATCH', 'orders?id=eq.' + o.id, fn(o, i)); })).then(function (res) {
+      res.forEach(function (r) { var o = r[0]; S.all = S.all.map(function (x) { return x.id === o.id ? o : x; }); });
+      splitOrders(); render(); return true;
+    }).catch(function (e) { toast('Error: ' + e.message); });
+  }
+  // Records a payment on the whole order; any difference from the amount owed is booked on the first shirt.
+  function payRows(g, amount, ref) {
+    var extra = amount == null ? 0 : Math.round((amount - gTotal(g)) * 100) / 100, now = new Date().toISOString();
+    return patchRows(g, function (o, i) {
+      return { paid: true, paid_via: 'venmo', paid_at: o.paid_at || now, payment_ref: ref || o.payment_ref || null,
+               amount_received: Math.round((Number(o.total) + (i === 0 ? extra : 0)) * 100) / 100 };
+    });
+  }
+  function setReceived(g, amount) {
+    var extra = Math.round((amount - gTotal(g)) * 100) / 100;
+    return patchRows(g, function (o, i) { return { amount_received: Math.round((Number(o.total) + (i === 0 ? extra : 0)) * 100) / 100 }; });
+  }
+
+  var FILTERS = [['unpaid', 'Waiting on payment', function (g) { return !gPaid(g); }],
+                 ['print', 'Ready to print', function (g) { return gPaid(g) && !gPrinted(g); }],
+                 ['deliver', 'Ready to drop off', function (g) { return gPaid(g) && gPrinted(g) && !gDelivered(g); }],
+                 ['done', 'Delivered', function (g) { return gDelivered(g); }],
+                 ['all', 'All', function () { return true; }],
+                 ['archived', 'Archived', null]];
+  function venmoBox() {
+    return '<div class="box"><b>Record a Venmo payment</b>' +
+      '<p class="muted" style="margin:4px 0 8px">Payments go to Venmo @arcane-affairs. Buyers are told to put only their order number in the note. Paste the note and the amount from Venmo.</p>' +
+      '<div class="row"><input id="vm-note" placeholder="Venmo note, e.g. R-A52TVC" value="' + esc(S.vmNote || '') + '" style="width:220px">' +
+      '<input id="vm-amt" type="number" step="0.01" placeholder="Amount $" value="' + esc(S.vmAmt || '') + '" style="width:110px">' +
+      '<button id="vm-go">Find order</button></div><div id="vm-res"></div></div>';
+  }
+  function showMatch() {
+    var res = $('vm-res'); if (!res) return;
+    var note = S.vmNote || '', amt = S.vmAmt === '' || S.vmAmt == null ? null : Number(S.vmAmt);
+    if (!note.trim()) { res.innerHTML = ''; return; }
+    var found = findByNote(note);
+    if (!found.length) { res.innerHTML = '<div class="match"><span class="warn">No order number found in that note.</span> <span class="muted">Check for a typo, look under Archived, or search by the buyer\'s email below.</span></div>'; return; }
+    if (found.length > 1) { res.innerHTML = '<div class="match"><span class="warn">That note matches more than one order</span> (' + found.map(function (g) { return esc(g[0].order_number); }).join(', ') + '). Mark the right one from its card below.</div>'; return; }
+    var g = found[0], owed = gTotal(g), o = g[0];
+    var check = amt == null ? '<span class="muted">Enter the amount to check it.</span>'
+      : Math.abs(amt - owed) < 0.005 ? '<span class="good">✓ Amount matches</span>'
+      : '<span class="warn">' + (amt < owed ? usd(owed - amt) + ' short' : usd(amt - owed) + ' over') + '</span>';
+    res.innerHTML = '<div class="match"><code>' + esc(o.order_number) + '</code> · ' + esc(o.email || o.signal_contact || '') + ' · ' + g.length + ' shirt' + (g.length === 1 ? '' : 's') +
+      (gLocation(g) ? ' · ' + esc(gLocation(g)) : '') + ' · owes <b>' + usd(owed) + '</b> · ' + check +
+      (gPaid(g) ? '<div class="muted" style="margin-top:6px">Already marked paid (' + usd(gReceived(g)) + ').</div>'
+        : '<div style="margin-top:8px"><button class="ok" id="vm-pay">Mark paid' + (amt == null ? '' : ' (' + usd(amt) + ')') + '</button></div>') + '</div>';
+    var b = $('vm-pay');
+    if (b) b.onclick = function () {
+      b.disabled = true;
+      payRows(g, amt, note.trim()).then(function (ok) { if (ok) { toast(o.order_number + ' marked paid'); S.vmNote = ''; S.vmAmt = ''; render(); } });
+    };
+  }
+
+  function viewOrders(v) {
+    var f = FILTERS.filter(function (x) { return x[0] === S.filter; })[0];
+    var q = S.q.toLowerCase();
+    var arch = S.filter === 'archived';
+    var src = arch ? groups(S.all.filter(function (o) { return o.archived; })) : groups(S.orders).filter(f[2]);
+    var list = src.filter(function (g) {
+      if (!q) return true;
+      var hay = g.map(function (o) { return o.order_number + ' ' + (o.email || '') + ' ' + o.product_code + ' ' + o.product_name + ' ' + (o.code || '') + ' ' + (o.preferred_location || '') + ' ' + (o.custom_title || ''); }).join(' ');
+      return hay.toLowerCase().indexOf(q) >= 0;
+    });
+    var counts = {}; FILTERS.forEach(function (x) { counts[x[0]] = x[2] ? groups(S.orders).filter(x[2]).length : groups(S.all.filter(function (o) { return o.archived; })).length; });
+    var html = (arch ? '' : venmoBox()) +
+      '<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="row chips">' +
+      FILTERS.map(function (x) { return '<button data-f="' + x[0] + '" class="' + (S.filter === x[0] ? 'on' : '') + '">' + x[1] + ' (' + counts[x[0]] + ')</button>'; }).join('') +
+      '</div><input id="q" placeholder="Search order #, email, design, code, location" value="' + esc(S.q) + '" style="width:300px"></div>';
+    if (!list.length) html += '<p class="muted">No orders here.</p>';
+    html += list.map(function (g) {
+      var o = g[0], num = esc(o.order_number), paid = gPaid(g), printed = gPrinted(g), delivered = gDelivered(g);
+      var somePaid = !paid && g.some(function (x) { return x.paid; });
+      var pills = (paid ? '<span class="pill paid">PAID</span>' : '<span class="pill unpaid">' + (somePaid ? 'PARTLY PAID' : 'UNPAID') + '</span>') +
+        (printed ? '<span class="pill printed">PRINTED</span>' : '') + (delivered ? '<span class="pill delivered">DELIVERED</span>' : '');
+      var loc = gLocation(g);
+      var items = '<table class="items">' + g.map(function (x) {
+        return '<tr><td><b>' + esc(x.product_code) + '</b> ' + esc(x.product_name) + (x.custom_title ? ' · <span class="title">“' + esc(x.custom_title) + '”</span>' : '') + '</td>' +
+          '<td><b>' + esc(SHORT[x.size] || x.size) + '</b></td>' +
+          '<td class="n muted">' + (x.discount_off > 0 ? usd(x.list_price) + ' − ' + usd(x.discount_off) + ' ' + esc(discLabel(x)) : '') + '</td>' +
+          '<td class="n"><b>' + usd(x.total) + '</b></td>' + (g.length > 1 && !arch ? '<td class="n">' + (x.printed ? '<span class="pill printed">PRINTED</span>' : '') + '</td>' : '') + '</tr>';
+      }).join('') + '</table>';
+      var pay = paid
+        ? '<div class="pay paid">Paid <b>' + usd(gReceived(g)) + '</b>' + (o.paid_via ? ' via ' + esc(o.paid_via) : '') + (o.paid_at ? ' on ' + fmtDate(o.paid_at) : '') +
+          (Math.abs(gReceived(g) - gTotal(g)) >= 0.005 ? ' <span class="warn">(owed ' + usd(gTotal(g)) + ')</span>' : '') +
+          (o.payment_ref ? '<div class="meta">Venmo note: “' + esc(o.payment_ref) + '”</div>' : '') + '</div>'
+        : '<div class="pay">Owes <b>' + usd(gTotal(g)) + '</b> on Venmo · note should be <code>' + num + '</code></div>';
+      var codeLine = o.code ? '<div class="meta">Code: <b>' + esc(o.code) + '</b> (' + esc(o.code_type) + ')' + (o.referrer ? ' · referrer ' + esc(o.referrer) + ', earns ' + usd(sum(g, function (x) { return x.referral_payout; })) : '') + '</div>' : '';
+      var unlock = o.unlock_code ? '<div class="meta">Access code ' + esc(o.unlock_code) + '</div>' : '';
+      return '<div class="order"><div>' +
+        '<div class="row"><span class="num">' + num + '</span>' + pills + '</div>' +
+        '<div class="meta">' + fmtDate(o.created_at) + ' · ' + esc(o.email || o.signal_contact || '') + ' · via ' + esc(o.channel) + ' · ' + g.length + ' shirt' + (g.length === 1 ? '' : 's') + '</div>' +
+        '<div class="loc">Drop-off: ' + (loc ? '<span>' + esc(loc) + '</span>' : '<span class="none">not given</span>') + '</div>' +
+        items + pay + codeLine + unlock +
+        '<textarea data-notes="' + num + '" placeholder="Notes (drop spot, etc.)">' + esc(o.notes || '') + '</textarea>' +
+        '</div><div class="actions">' + (arch ? '<span class="pill archived">ARCHIVED ' + fmtDate(o.archived_at) + '</span><button class="ghost" data-restore="' + num + '">Restore</button>' : (
+        (paid ? '<button class="done" data-act="unpaid" data-num="' + num + '">✓ Paid (undo)</button>' : '<button class="ok" data-act="paid" data-num="' + num + '">Mark paid (' + usd(gTotal(g)) + ')</button>') +
+        (printed ? '<button class="done" data-act="unprinted" data-num="' + num + '">✓ Printed (undo)</button>' : '<button class="ghost" data-act="printed" data-num="' + num + '">Mark printed</button>') +
+        (delivered ? '<button class="done" data-act="undelivered" data-num="' + num + '">✓ Dropped off (undo)</button>' : '<button class="ghost" data-act="delivered" data-num="' + num + '">Mark dropped off</button>') +
+        (paid ? '<label class="meta">Amount received <input data-amt="' + num + '" type="number" step="0.01" value="' + gReceived(g).toFixed(2) + '" style="width:90px"></label>' : '') +
+        '<button class="del" data-arch="' + num + '">Archive</button>')) +
+        '</div></div>';
+    }).join('');
+    v.innerHTML = html;
+    function rowsOf(num, inAll) { return (inAll ? S.all : S.orders).filter(function (x) { return x.order_number === num; }).sort(function (a, b) { return (a.item_no || 0) - (b.item_no || 0); }); }
+    v.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { S.filter = b.dataset.f; render(); }; });
+    var qi = $('q'); qi.oninput = function () { S.q = qi.value; var pos = qi.selectionStart; render(); var n = $('q'); n.focus(); n.setSelectionRange(pos, pos); };
+    if (!arch) {
+      $('vm-go').onclick = function () { S.vmNote = $('vm-note').value; S.vmAmt = $('vm-amt').value; showMatch(); };
+      ['vm-note', 'vm-amt'].forEach(function (id) { $(id).onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('vm-go').click(); } }; });
+      showMatch();
+    }
+    v.querySelectorAll('[data-act]').forEach(function (b) {
+      b.onclick = function () {
+        var num = b.dataset.num, g = rowsOf(num), a = b.dataset.act, p;
+        if (a === 'paid') p = payRows(g, null, null);
+        if (a === 'unpaid') p = patchRows(g, function () { return { paid: false, amount_received: null, paid_via: null, payment_ref: null, paid_at: null }; });
+        if (a === 'printed' || a === 'unprinted') p = patchRows(g, function () { return { printed: a === 'printed' }; });
+        if (a === 'delivered' || a === 'undelivered') p = patchRows(g, function () { return { delivered: a === 'delivered' }; });
+        b.disabled = true; p.then(function (ok) { if (ok) toast(num + ' updated'); });
+      };
+    });
+    v.querySelectorAll('[data-arch]').forEach(function (b) {
+      b.onclick = function () {
+        var num = b.dataset.arch, g = rowsOf(num);
+        var warn = 'Archive order ' + num + ' (' + (g[0].email || '') + ', ' + g.length + ' shirt' + (g.length === 1 ? '' : 's') + ', ' + usd(gTotal(g)) + ')?' +
+          (gPaid(g) ? '\n\nThis order is marked PAID. Archived orders are left out of the Money and Referrals totals.' : '') +
+          '\n\nIt moves to Orders > Archived and can be restored.';
+        if (!confirm(warn)) return;
+        b.disabled = true;
+        var now = new Date().toISOString();
+        patchRows(g, function () { return { archived: true, archived_at: now }; }).then(function (ok) { if (ok) toast(num + ' archived'); });
+      };
+    });
+    v.querySelectorAll('[data-restore]').forEach(function (b) {
+      b.onclick = function () {
+        var num = b.dataset.restore; b.disabled = true;
+        patchRows(rowsOf(num, true), function () { return { archived: false, archived_at: null }; }).then(function (ok) { if (ok) toast(num + ' restored'); });
+      };
+    });
+    v.querySelectorAll('[data-notes]').forEach(function (t) { t.onchange = function () { patchRows(rowsOf(t.dataset.notes, true), function () { return { notes: t.value || null }; }).then(function (ok) { if (ok) toast('Note saved'); }); }; });
+    v.querySelectorAll('[data-amt]').forEach(function (t) { t.onchange = function () { if (t.value === '') return; setReceived(rowsOf(t.dataset.amt), Number(t.value)).then(function (ok) { if (ok) toast('Amount saved'); }); }; });
+  }
+
+  // ---------------- To Print ----------------
+  function viewPrint(v) {
+    var todo = S.orders.filter(function (o) { return o.paid && !o.printed; });
+    var waiting = S.orders.filter(function (o) { return !o.paid; });
+    function grid(list, title, note) {
+      var by = {};
+      list.forEach(function (o) { var k = o.product_code; by[k] = by[k] || { name: o.product_name, c: {} }; by[k].c[o.size] = (by[k].c[o.size] || 0) + 1; });
+      var codes = Object.keys(by).sort();
+      var totals = {}; SIZES.forEach(function (s) { totals[s] = 0; });
+      var h = '<h2>' + title + '</h2><p class="muted">' + note + '</p><table><tr><th>Design</th>' + SIZES.map(function (s) { return '<th class="n">' + SHORT[s] + '</th>'; }).join('') + '<th class="n">Total</th></tr>';
+      if (!codes.length) h += '<tr><td colspan="7" class="muted">Nothing.</td></tr>';
+      codes.forEach(function (k) {
+        var row = by[k], t = 0;
+        h += '<tr><td><b>' + esc(k) + '</b> ' + esc(row.name) + '</td>' + SIZES.map(function (s) { var n = row.c[s] || 0; t += n; totals[s] += n; return '<td class="n">' + (n || '') + '</td>'; }).join('') + '<td class="n"><b>' + t + '</b></td></tr>';
+      });
+      if (codes.length) h += '<tr><th>Total</th>' + SIZES.map(function (s) { return '<th class="n">' + totals[s] + '</th>'; }).join('') + '<th class="n">' + list.length + '</th></tr>';
+      return h + '</table>';
+    }
+    var customs = todo.filter(function (o) { return o.custom_title; });
+    v.innerHTML = grid(todo, 'Shirts to print', 'Paid orders not yet marked printed.') +
+      (customs.length ? '<h2>Custom titles to typeset</h2><table><tr><th>Order</th><th>Size</th><th>Title</th></tr>' + customs.map(function (o) { return '<tr><td>' + esc(o.order_number) + '</td><td>' + esc(SHORT[o.size]) + '</td><td>“' + esc(o.custom_title) + '”</td></tr>'; }).join('') + '</table>' : '') +
+      grid(waiting, 'Waiting on payment', 'Ordered but not paid yet. Don\'t print these.') + dropList();
+    function dropList() {
+      var ready = groups(S.orders).filter(function (g) { return gPaid(g) && gPrinted(g) && !gDelivered(g); });
+      var LOCS = ['Homewood', 'East Baltimore', 'Bayview', ''];
+      var h = '<h2>Ready to drop off, by location</h2><p class="muted">Paid and printed, not yet dropped off.</p>';
+      if (!ready.length) return h + '<p class="muted">Nothing.</p>';
+      return h + LOCS.map(function (L) {
+        var here = ready.filter(function (g) { return gLocation(g) === L; });
+        if (!here.length) return '';
+        return '<table><tr><th>' + esc(L || 'No location given') + ' (' + here.length + ')</th><th>Email</th><th>Shirts</th></tr>' + here.map(function (g) {
+          return '<tr><td><b>' + esc(g[0].order_number) + '</b></td><td>' + esc(g[0].email || '') + '</td><td>' + g.map(function (x) { return esc(x.product_code + ' ' + (SHORT[x.size] || x.size)); }).join(', ') + '</td></tr>';
+        }).join('') + '</table>';
+      }).join('');
+    }
+  }
+
+  // ---------------- Money ----------------
+  function sum(list, f) { return list.reduce(function (a, o) { return a + Number(f(o) || 0); }, 0); }
+  function viewMoney(v) {
+    var O = S.orders, paid = O.filter(function (o) { return o.paid; }), unpaid = O.filter(function (o) { return !o.paid; });
+    var received = sum(paid, function (o) { return o.amount_received != null ? o.amount_received : o.total; });
+    var refEarned = sum(paid, function (o) { return o.referral_payout; });
+    var refOwed = sum(paid.filter(function (o) { return !o.referral_paid_out; }), function (o) { return o.referral_payout; });
+    var refPaid = refEarned - refOwed;
+    var cards = [['Orders', groups(O).length], ['Shirts', O.length], ['Paid orders', groups(O).filter(gPaid).length], ['Total billed', usd(sum(O, function (o) { return o.total; }))],
+      ['Received', usd(received)], ['Still owed to you', usd(sum(unpaid, function (o) { return o.total; })), true],
+      ['Referral payouts owed', usd(refOwed), refOwed > 0], ['Referral payouts paid', usd(refPaid)], ['Net after referrals', usd(received - refEarned)]];
+    var byCode = {};
+    O.forEach(function (o) { var k = o.code || '(no code)'; byCode[k] = byCode[k] || { type: o.code_type || '', n: 0, p: 0, amt: 0 }; byCode[k].n++; if (o.paid) { byCode[k].p++; byCode[k].amt += Number(o.total); } });
+    var byDesign = {};
+    paid.forEach(function (o) { byDesign[o.product_code] = byDesign[o.product_code] || { name: o.product_name, n: 0, amt: 0 }; byDesign[o.product_code].n++; byDesign[o.product_code].amt += Number(o.total); });
+    v.innerHTML = '<div class="cards">' + cards.map(function (c) { return '<div class="card' + (c[2] ? ' hl' : '') + '"><div class="k">' + c[0] + '</div><div class="v">' + c[1] + '</div></div>'; }).join('') + '</div>' +
+      '<h2>By code</h2><table><tr><th>Code</th><th>Type</th><th class="n">Orders</th><th class="n">Paid</th><th class="n">Billed (paid)</th></tr>' +
+      Object.keys(byCode).sort().map(function (k) { var r = byCode[k]; return '<tr><td>' + esc(k) + '</td><td>' + esc(r.type) + '</td><td class="n">' + r.n + '</td><td class="n">' + r.p + '</td><td class="n">' + usd(r.amt) + '</td></tr>'; }).join('') + '</table>' +
+      '<h2>Best sellers (paid)</h2><table><tr><th>Design</th><th class="n">Shirts</th><th class="n">Revenue</th></tr>' +
+      Object.keys(byDesign).sort(function (a, b) { return byDesign[b].n - byDesign[a].n; }).map(function (k) { var r = byDesign[k]; return '<tr><td><b>' + esc(k) + '</b> ' + esc(r.name) + '</td><td class="n">' + r.n + '</td><td class="n">' + usd(r.amt) + '</td></tr>'; }).join('') + '</table>';
+  }
+
+  // ---------------- Referrals ----------------
+  function viewReferrals(v) {
+    var rows = S.referrers.map(function (r) {
+      var mine = S.orders.filter(function (o) { return o.code === r.code && o.code_type === 'referral'; });
+      var paid = mine.filter(function (o) { return o.paid; });
+      var owedList = paid.filter(function (o) { return !o.referral_paid_out; });
+      return { r: r, all: mine.length, paid: paid.length, earned: sum(paid, function (o) { return o.referral_payout; }), owed: sum(owedList, function (o) { return o.referral_payout; }), owedIds: owedList.map(function (o) { return o.id; }) };
+    });
+    var pct = S.settings ? Math.round(Number(S.settings.referral_payout_pct) * 100) : 0;
+    v.innerHTML = '<h2>Referral balances</h2><p class="muted">Referrers earn ' + pct + '% of what each buyer pays, counted once the order is marked paid.</p>' +
+      '<table><tr><th>Code</th><th>Referrer</th><th class="n">Orders</th><th class="n">Paid</th><th class="n">Earned</th><th class="n">You owe</th><th></th><th>Active</th></tr>' +
+      rows.map(function (x) {
+        return '<tr><td><b>' + esc(x.r.code) + '</b></td><td>' + esc(x.r.referrer) + '</td><td class="n">' + x.all + '</td><td class="n">' + x.paid + '</td><td class="n">' + usd(x.earned) + '</td>' +
+          '<td class="n"><b style="color:' + (x.owed > 0 ? 'var(--red)' : 'inherit') + '">' + usd(x.owed) + '</b></td>' +
+          '<td>' + (x.owed > 0 ? '<button class="small ok" data-payout="' + esc(x.r.code) + '">Mark ' + usd(x.owed) + ' paid out</button>' : '') + '</td>' +
+          '<td><input type="checkbox" data-refactive="' + esc(x.r.code) + '"' + (x.r.active ? ' checked' : '') + '></td></tr>';
+      }).join('') + '</table>' +
+      '<div class="box"><b>Add a referrer</b><div class="row" style="margin-top:8px"><input id="nr-code" placeholder="CODE (e.g. JAMIE)" style="text-transform:uppercase"><input id="nr-name" placeholder="Their name"><button id="nr-add">Add</button></div>' +
+      '<p class="muted" style="margin:8px 0 0">Buyers using it get ' + (S.settings ? usd(S.settings.referral_discount) : '') + ' off (not combined with promo codes).</p></div>';
+    v.querySelectorAll('[data-payout]').forEach(function (b) {
+      b.onclick = function () {
+        var x = rows.filter(function (y) { return y.r.code === b.dataset.payout; })[0];
+        if (!confirm('Mark ' + usd(x.owed) + ' as paid out to ' + x.r.referrer + '?')) return;
+        b.disabled = true;
+        db('PATCH', 'orders?id=in.(' + x.owedIds.join(',') + ')', { referral_paid_out: true }).then(function () { toast('Payout recorded'); return loadAll(); }).catch(function (e) { toast('Error: ' + e.message); });
+      };
+    });
+    v.querySelectorAll('[data-refactive]').forEach(function (c) { c.onchange = function () { db('PATCH', 'referrers?code=eq.' + encodeURIComponent(c.dataset.refactive), { active: c.checked }).then(function () { toast('Saved'); return loadAll(); }); }; });
+    $('nr-add').onclick = function () {
+      var code = $('nr-code').value.trim().toUpperCase(), name = $('nr-name').value.trim();
+      if (!code || !name) { toast('Enter a code and a name'); return; }
+      db('POST', 'referrers', { code: code, referrer: name }).then(function () { toast('Referrer added'); return loadAll(); }).catch(function (e) { toast('Error: ' + e.message); });
+    };
+  }
+
+  // ---------------- Restock ----------------
+  function viewRestock(v) {
+    var by = {};
+    S.restock.forEach(function (r) { by[r.product_code] = by[r.product_code] || { all: [], pending: [] }; by[r.product_code].all.push(r); if (!r.notified) by[r.product_code].pending.push(r); });
+    var names = {}; S.products.forEach(function (p) { names[p.code] = p.name; });
+    var codes = Object.keys(by).sort();
+    v.innerHTML = '<h2>Restock alerts</h2><p class="muted">People who asked to be told when a design is back. Copy the BCC list into an email from the shop\'s Proton account, send it, then mark them notified.</p>' +
+      (codes.length ? '<table><tr><th>Design</th><th class="n">Sign-ups</th><th class="n">Not yet notified</th><th></th><th></th></tr>' + codes.map(function (k) {
+        var x = by[k];
+        return '<tr><td><b>' + esc(k) + '</b> ' + esc(names[k] || '') + '</td><td class="n">' + x.all.length + '</td><td class="n">' + x.pending.length + '</td>' +
+          '<td>' + (x.pending.length ? '<button class="small ghost" data-copy="' + esc(k) + '">Copy BCC list</button>' : '') + '</td>' +
+          '<td>' + (x.pending.length ? '<button class="small ok" data-notified="' + esc(k) + '">Mark ' + x.pending.length + ' notified</button>' : '<span class="muted">All notified</span>') + '</td></tr>';
+      }).join('') + '</table>' : '<p class="muted">No sign-ups yet.</p>');
+    v.querySelectorAll('[data-copy]').forEach(function (b) {
+      b.onclick = function () {
+        var list = by[b.dataset.copy].pending.map(function (r) { return r.email; }).join(', ');
+        navigator.clipboard.writeText(list).then(function () { toast('Copied ' + by[b.dataset.copy].pending.length + ' addresses'); }, function () { prompt('Copy these addresses:', list); });
+      };
+    });
+    v.querySelectorAll('[data-notified]').forEach(function (b) {
+      b.onclick = function () {
+        var ids = by[b.dataset.notified].pending.map(function (r) { return r.id; });
+        b.disabled = true;
+        db('PATCH', 'restock_signups?id=in.(' + ids.join(',') + ')', { notified: true }).then(function () { toast('Marked notified'); return loadAll(); });
+      };
+    });
+  }
+
+  // ---------------- Stock & Codes ----------------
+  function viewStock(v) {
+    var st = S.settings || {};
+    v.innerHTML =
+      '<h2>Stock</h2><p class="muted">Changes show on the website the next time someone loads it.</p><table><tr><th>Code</th><th>Design</th><th class="n">List price</th><th>Status</th></tr>' +
+      S.products.map(function (p) {
+        return '<tr><td><b>' + esc(p.code) + '</b></td><td>' + esc(p.name) + '</td><td class="n"><input type="number" step="0.01" data-price="' + esc(p.code) + '" value="' + Number(p.list_price).toFixed(2) + '" style="width:90px"></td>' +
+          '<td><select data-status="' + esc(p.code) + '">' + [['ok', 'In stock'], ['low', 'Low stock'], ['soldout', 'Sold out']].map(function (s) { return '<option value="' + s[0] + '"' + (p.status === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></td></tr>';
+      }).join('') + '</table>' +
+      '<h2>Sale &amp; referral settings</h2><div class="box row">' +
+      '<label class="row"><input type="checkbox" id="s-active"' + (st.sale_active ? ' checked' : '') + '> Sale on</label>' +
+      '<label>$ off every shirt <input type="number" step="0.01" id="s-amt" value="' + Number(st.sale_amount || 0).toFixed(2) + '" style="width:80px"></label>' +
+      '<label>Referral: buyer gets $ off <input type="number" step="0.01" id="s-rdisc" value="' + Number(st.referral_discount || 0).toFixed(2) + '" style="width:80px"></label>' +
+      '<label>Referrer earns % <input type="number" step="1" id="s-rpct" value="' + Math.round(Number(st.referral_payout_pct || 0) * 100) + '" style="width:70px"></label>' +
+      '<button id="s-save">Save settings</button></div>' +
+      '<p class="muted">The sale banner text at the top of the website is separate; ask Claude to change or remove it.</p>' +
+      '<h2>Payments</h2><div class="box">Buyers pay on Venmo to <b>@arcane-affairs</b> and put their order number in the note. ' +
+      'Record each payment under <b>Orders → Record a Venmo payment</b>. (The Venmo username is set on the website itself; ask Claude to change it.)</div>' +
+      '<h2>Promo codes</h2><p class="muted">"Stacks with sale" codes take their % off the sale price. Other codes give either the sale or the code, whichever saves the buyer more.</p>' +
+      '<table><tr><th>Code</th><th class="n">% off</th><th>Stacks with sale</th><th>Active</th><th></th></tr>' +
+      S.promos.map(function (c) { return '<tr><td><b>' + esc(c.code) + '</b></td><td class="n">' + Math.round(Number(c.pct) * 100) + '%</td><td><input type="checkbox" data-pstack="' + esc(c.code) + '"' + (c.stacks ? ' checked' : '') + '></td><td><input type="checkbox" data-pactive="' + esc(c.code) + '"' + (c.active ? ' checked' : '') + '></td><td><button class="small ghost" data-pdel="' + esc(c.code) + '">Delete</button></td></tr>'; }).join('') +
+      '</table><div class="box row"><input id="np-code" placeholder="CODE" style="text-transform:uppercase"><input id="np-pct" type="number" placeholder="% off" style="width:90px"><label class="row"><input type="checkbox" id="np-stack"> Stacks with sale</label><button id="np-add">Add promo code</button></div>' +
+      '<h2>Access codes (unlock sold-out designs)</h2><table><tr><th>Code</th><th>Unlocks</th><th>Active</th><th></th></tr>' +
+      S.unlocks.map(function (c) { return '<tr><td><b>' + esc(c.code) + '</b></td><td>' + esc((c.product_codes || []).join(', ')) + '</td><td><input type="checkbox" data-uactive="' + esc(c.code) + '"' + (c.active ? ' checked' : '') + '></td><td><button class="small ghost" data-udel="' + esc(c.code) + '">Delete</button></td></tr>'; }).join('') +
+      '</table><div class="box row"><input id="nu-code" placeholder="CODE" style="text-transform:uppercase"><select id="nu-prod">' +
+      S.products.map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.code + ' ' + p.name) + '</option>'; }).join('') + '</select><button id="nu-add">Add access code</button></div>';
+
+    function after(msg) { return function () { toast(msg); return loadAll(); }; }
+    function err(e) { toast('Error: ' + e.message); }
+    v.querySelectorAll('[data-status]').forEach(function (s) { s.onchange = function () { db('PATCH', 'products?code=eq.' + encodeURIComponent(s.dataset.status), { status: s.value }).then(after('Status saved')).catch(err); }; });
+    v.querySelectorAll('[data-price]').forEach(function (s) { s.onchange = function () { db('PATCH', 'products?code=eq.' + encodeURIComponent(s.dataset.price), { list_price: Number(s.value) }).then(after('Price saved')).catch(err); }; });
+    $('s-save').onclick = function () {
+      db('PATCH', 'settings?id=eq.1', { sale_active: $('s-active').checked, sale_amount: Number($('s-amt').value), referral_discount: Number($('s-rdisc').value), referral_payout_pct: Number($('s-rpct').value) / 100 }).then(after('Settings saved')).catch(err);
+    };
+    v.querySelectorAll('[data-pstack]').forEach(function (c) { c.onchange = function () { db('PATCH', 'promo_codes?code=eq.' + encodeURIComponent(c.dataset.pstack), { stacks: c.checked }).then(after('Saved')).catch(err); }; });
+    v.querySelectorAll('[data-pactive]').forEach(function (c) { c.onchange = function () { db('PATCH', 'promo_codes?code=eq.' + encodeURIComponent(c.dataset.pactive), { active: c.checked }).then(after('Saved')).catch(err); }; });
+    v.querySelectorAll('[data-pdel]').forEach(function (b) { b.onclick = function () { if (confirm('Delete promo code ' + b.dataset.pdel + '?')) db('DELETE', 'promo_codes?code=eq.' + encodeURIComponent(b.dataset.pdel)).then(after('Deleted')).catch(err); }; });
+    $('np-add').onclick = function () {
+      var code = $('np-code').value.trim().toUpperCase(), pct = Number($('np-pct').value);
+      if (!code || !(pct > 0 && pct < 100)) { toast('Enter a code and a % between 1 and 99'); return; }
+      db('POST', 'promo_codes', { code: code, pct: pct / 100, stacks: $('np-stack').checked }).then(after('Promo code added')).catch(err);
+    };
+    v.querySelectorAll('[data-uactive]').forEach(function (c) { c.onchange = function () { db('PATCH', 'unlock_codes?code=eq.' + encodeURIComponent(c.dataset.uactive), { active: c.checked }).then(after('Saved')).catch(err); }; });
+    v.querySelectorAll('[data-udel]').forEach(function (b) { b.onclick = function () { if (confirm('Delete access code ' + b.dataset.udel + '?')) db('DELETE', 'unlock_codes?code=eq.' + encodeURIComponent(b.dataset.udel)).then(after('Deleted')).catch(err); }; });
+    $('nu-add').onclick = function () {
+      var code = $('nu-code').value.trim().toUpperCase();
+      if (!code) { toast('Enter a code'); return; }
+      db('POST', 'unlock_codes', { code: code, product_codes: [$('nu-prod').value] }).then(after('Access code added')).catch(err);
+    };
+  }
+
+  // ---------------- CSV ----------------
+  $('csv').addEventListener('click', function () {
+    var cols = ['order_number', 'item_no', 'created_at', 'channel', 'email', 'product_code', 'product_name', 'custom_title', 'size', 'list_price', 'discount_kind', 'discount_off', 'code', 'code_type', 'referrer', 'referral_payout', 'unlock_code', 'total', 'preferred_location', 'paid', 'paid_via', 'payment_ref', 'paid_at', 'amount_received', 'printed', 'delivered', 'referral_paid_out', 'notes', 'archived', 'archived_at'];
+    var lines = [cols.join(',')].concat(S.all.map(function (o) { return cols.map(function (c) { var v = o[c] == null ? '' : String(o[c]); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }));
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    a.download = 'wsaaa-orders-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+  });
+
+  // ---------------- boot ----------------
+  try { S.session = JSON.parse(sessionStorage.getItem('wsaaa_admin')); } catch (e) { S.session = null; }
+  if (S.session) start(); else showLogin();
+})();
+</script>
+</body>
+</html>
