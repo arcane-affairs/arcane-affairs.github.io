@@ -261,8 +261,46 @@
     return patchRows(g, function (o, i) { return { amount_received: Math.round((Number(o.total) + (i === 0 ? extra : 0)) * 100) / 100 }; });
   }
 
+  // ---------------- buyer emails: open a filled-in draft in the shop's Proton Mail ----------------
+  var SIGN = 'Office of the Registrar\nWyman School of Auxiliary & Arcane Affairs';
+  function longDate(d) { if (!d) return ''; var p = String(d).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
+  function itemLines(g) {
+    return g.map(function (x) { return '- ' + x.product_code + ' ' + x.product_name + (x.custom_title ? ' "' + x.custom_title + '"' : '') + ', ' + (SHORT[x.size] || x.size) + ' (' + usd(x.total) + ')'; }).join('\n');
+  }
+  function emailFor(g, kind) {
+    var o = g[0], num = o.order_number, loc = gLocation(g);
+    var where = loc ? 'Drop-off location: ' + loc + '\n' : '';
+    if (kind === 'paid') return {
+      subject: 'Payment received: Order ' + num,
+      body: 'Hello,\n\nThe Office of the Registrar confirms receipt of your payment of ' + usd(gReceived(g)) + ' for order ' + num + '. Thank you.\n\n' +
+        'Order ' + num + '\n' + itemLines(g) + '\n' + where + '\n' +
+        'Next step: your order will be sent for printing. We\'ll email you again when it has been, with an estimated delivery date.\n\n' + SIGN };
+    var eta = longDate(o.est_delivery);
+    return {
+      subject: 'Sent for print: Order ' + num,
+      body: 'Hello,\n\nThe Office of the Registrar is pleased to report that order ' + num + ' has been sent for printing.\n\n' +
+        (eta ? 'Estimated delivery: ' + eta + '\n\n' : '') +
+        'Order ' + num + '\n' + itemLines(g) + '\n' + where + '\n' +
+        'Once your shirt has been placed at its dead drop, you\'ll receive an email with a photo and directions to retrieve it.\n\n' + SIGN };
+  }
+  function draftUrl(g, kind) {
+    var m = emailFor(g, kind);
+    var mailto = 'mailto:' + g[0].email + '?subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(m.body);
+    return 'https://mail.proton.me/u/0/inbox#mailto=' + encodeURIComponent(mailto);
+  }
+  // Opens the tab right away (so the browser doesn't block it), then points it at the draft once the change is saved.
+  function withDraft(kind, num, work) {
+    var w = window.open('about:blank', '_blank');
+    return work().then(function (ok) {
+      var g = (S.orders.length ? groups(S.orders) : []).filter(function (x) { return x[0].order_number === num; })[0];
+      if (ok && g && g[0].email && w) { w.location = draftUrl(g, kind); }
+      else { if (w) w.close(); if (ok && g && !g[0].email) toast('No email on this order'); }
+      return ok;
+    });
+  }
+
   var FILTERS = [['unpaid', 'Waiting on payment', function (g) { return !gPaid(g); }],
-                 ['print', 'Ready to print', function (g) { return gPaid(g) && !gPrinted(g); }],
+                 ['print', 'Ready to send for print', function (g) { return gPaid(g) && !gPrinted(g); }],
                  ['deliver', 'Ready to drop off', function (g) { return gPaid(g) && gPrinted(g) && !gDelivered(g); }],
                  ['done', 'Delivered', function (g) { return gDelivered(g); }],
                  ['all', 'All', function () { return true; }],
@@ -292,7 +330,7 @@
     var b = $('vm-pay');
     if (b) b.onclick = function () {
       b.disabled = true;
-      payRows(g, amt, note.trim()).then(function (ok) { if (ok) { toast(o.order_number + ' marked paid'); S.vmNote = ''; S.vmAmt = ''; render(); } });
+      withDraft('paid', o.order_number, function () { return payRows(g, amt, note.trim()); }).then(function (ok) { if (ok) { toast(o.order_number + ' marked paid'); S.vmNote = ''; S.vmAmt = ''; render(); } });
     };
   }
 
@@ -316,30 +354,36 @@
       var o = g[0], num = esc(o.order_number), paid = gPaid(g), printed = gPrinted(g), delivered = gDelivered(g);
       var somePaid = !paid && g.some(function (x) { return x.paid; });
       var pills = (paid ? '<span class="pill paid">PAID</span>' : '<span class="pill unpaid">' + (somePaid ? 'PARTLY PAID' : 'UNPAID') + '</span>') +
-        (printed ? '<span class="pill printed">PRINTED</span>' : '') + (delivered ? '<span class="pill delivered">DELIVERED</span>' : '');
+        (printed ? '<span class="pill printed">SENT FOR PRINT</span>' : '') + (delivered ? '<span class="pill delivered">DELIVERED</span>' : '');
       var loc = gLocation(g);
       var items = '<table class="items">' + g.map(function (x) {
         return '<tr><td><b>' + esc(x.product_code) + '</b> ' + esc(x.product_name) + (x.custom_title ? ' · <span class="title">“' + esc(x.custom_title) + '”</span>' : '') + '</td>' +
           '<td><b>' + esc(SHORT[x.size] || x.size) + '</b></td>' +
           '<td class="n muted">' + (x.discount_off > 0 ? usd(x.list_price) + ' − ' + usd(x.discount_off) + ' ' + esc(discLabel(x)) : '') + '</td>' +
-          '<td class="n"><b>' + usd(x.total) + '</b></td>' + (g.length > 1 && !arch ? '<td class="n">' + (x.printed ? '<span class="pill printed">PRINTED</span>' : '') + '</td>' : '') + '</tr>';
+          '<td class="n"><b>' + usd(x.total) + '</b></td>' + (g.length > 1 && !arch ? '<td class="n">' + (x.printed ? '<span class="pill printed">SENT FOR PRINT</span>' : '') + '</td>' : '') + '</tr>';
       }).join('') + '</table>';
       var pay = paid
         ? '<div class="pay paid">Paid <b>' + usd(gReceived(g)) + '</b>' + (o.paid_via ? ' via ' + esc(o.paid_via) : '') + (o.paid_at ? ' on ' + fmtDate(o.paid_at) : '') +
           (Math.abs(gReceived(g) - gTotal(g)) >= 0.005 ? ' <span class="warn">(owed ' + usd(gTotal(g)) + ')</span>' : '') +
           (o.payment_ref ? '<div class="meta">Venmo note: “' + esc(o.payment_ref) + '”</div>' : '') + '</div>'
         : '<div class="pay">Owes <b>' + usd(gTotal(g)) + '</b> on Venmo · note should be <code>' + num + '</code></div>';
+      var eta = printed ? '<div class="pay paid" style="margin-top:6px">Sent for print' + (o.sent_for_print_at ? ' on ' + fmtDate(o.sent_for_print_at) : '') +
+          ' · Est. delivery <input type="date" data-eta="' + num + '" value="' + esc(o.est_delivery || '') + '" style="width:150px"></div>' : '';
+      var mails = (paid && (o.email || '')) ? '<div class="row" style="margin-top:6px"><button class="small ghost" data-mail="paid" data-num="' + num + '">✉ Payment email</button>' +
+          (printed ? '<button class="small ghost" data-mail="print" data-num="' + num + '">✉ Sent-for-print email</button>' : '') + '</div>' : '';
       var codeLine = o.code ? '<div class="meta">Code: <b>' + esc(o.code) + '</b> (' + esc(o.code_type) + ')' + (o.referrer ? ' · referrer ' + esc(o.referrer) + ', earns ' + usd(sum(g, function (x) { return x.referral_payout; })) : '') + '</div>' : '';
       var unlock = o.unlock_code ? '<div class="meta">Access code ' + esc(o.unlock_code) + '</div>' : '';
       return '<div class="order"><div>' +
         '<div class="row"><span class="num">' + num + '</span>' + pills + '</div>' +
         '<div class="meta">' + fmtDate(o.created_at) + ' · ' + esc(o.email || o.signal_contact || '') + ' · via ' + esc(o.channel) + ' · ' + g.length + ' shirt' + (g.length === 1 ? '' : 's') + '</div>' +
         '<div class="loc">Drop-off: ' + (loc ? '<span>' + esc(loc) + '</span>' : '<span class="none">not given</span>') + '</div>' +
-        items + pay + codeLine + unlock +
+        items + pay + eta + mails + codeLine + unlock +
         '<textarea data-notes="' + num + '" placeholder="Notes (drop spot, etc.)">' + esc(o.notes || '') + '</textarea>' +
         '</div><div class="actions">' + (arch ? '<span class="pill archived">ARCHIVED ' + fmtDate(o.archived_at) + '</span><button class="ghost" data-restore="' + num + '">Restore</button>' : (
         (paid ? '<button class="done" data-act="unpaid" data-num="' + num + '">✓ Paid (undo)</button>' : '<button class="ok" data-act="paid" data-num="' + num + '">Mark paid (' + usd(gTotal(g)) + ')</button>') +
-        (printed ? '<button class="done" data-act="unprinted" data-num="' + num + '">✓ Printed (undo)</button>' : '<button class="ghost" data-act="printed" data-num="' + num + '">Mark printed</button>') +
+        (printed ? '<button class="done" data-act="unprinted" data-num="' + num + '">✓ Sent for print (undo)</button>'
+          : (paid ? '<label class="meta">Est. delivery <input type="date" data-eta="' + num + '" value="' + esc(o.est_delivery || '') + '" style="width:150px"></label>' : '') +
+            '<button class="ghost" data-act="printed" data-num="' + num + '">Mark sent for print</button>') +
         (delivered ? '<button class="done" data-act="undelivered" data-num="' + num + '">✓ Dropped off (undo)</button>' : '<button class="ghost" data-act="delivered" data-num="' + num + '">Mark dropped off</button>') +
         (paid ? '<label class="meta">Amount received <input data-amt="' + num + '" type="number" step="0.01" value="' + gReceived(g).toFixed(2) + '" style="width:90px"></label>' : '') +
         '<button class="del" data-arch="' + num + '">Archive</button>')) +
@@ -357,9 +401,15 @@
     v.querySelectorAll('[data-act]').forEach(function (b) {
       b.onclick = function () {
         var num = b.dataset.num, g = rowsOf(num), a = b.dataset.act, p;
-        if (a === 'paid') p = payRows(g, null, null);
+        if (a === 'paid') p = withDraft('paid', num, function () { return payRows(g, null, null); });
         if (a === 'unpaid') p = patchRows(g, function () { return { paid: false, amount_received: null, paid_via: null, payment_ref: null, paid_at: null }; });
-        if (a === 'printed' || a === 'unprinted') p = patchRows(g, function () { return { printed: a === 'printed' }; });
+        if (a === 'printed') {
+          var ei = v.querySelector('[data-eta="' + num + '"]'), eta = ei && ei.value ? ei.value : null;
+          if (!eta && !confirm('No estimated delivery date entered. Mark ' + num + ' sent for print anyway?')) return;
+          var now = new Date().toISOString();
+          p = withDraft('print', num, function () { return patchRows(g, function () { return { printed: true, est_delivery: eta, sent_for_print_at: now }; }); });
+        }
+        if (a === 'unprinted') p = patchRows(g, function () { return { printed: false, sent_for_print_at: null }; });
         if (a === 'delivered' || a === 'undelivered') p = patchRows(g, function () { return { delivered: a === 'delivered' }; });
         b.disabled = true; p.then(function (ok) { if (ok) toast(num + ' updated'); });
       };
@@ -381,6 +431,13 @@
         var num = b.dataset.restore; b.disabled = true;
         patchRows(rowsOf(num, true), function () { return { archived: false, archived_at: null }; }).then(function (ok) { if (ok) toast(num + ' restored'); });
       };
+    });
+    v.querySelectorAll('[data-eta]').forEach(function (t) {
+      if (!rowsOf(t.dataset.eta)[0] || !rowsOf(t.dataset.eta)[0].printed) return;     // before sending for print, the date is saved with the button
+      t.onchange = function () { patchRows(rowsOf(t.dataset.eta), function () { return { est_delivery: t.value || null }; }).then(function (ok) { if (ok) toast('Delivery date saved'); }); };
+    });
+    v.querySelectorAll('[data-mail]').forEach(function (b) {
+      b.onclick = function () { var g = rowsOf(b.dataset.num); if (g[0] && g[0].email) window.open(draftUrl(g, b.dataset.mail), '_blank'); };
     });
     v.querySelectorAll('[data-notes]').forEach(function (t) { t.onchange = function () { patchRows(rowsOf(t.dataset.notes, true), function () { return { notes: t.value || null }; }).then(function (ok) { if (ok) toast('Note saved'); }); }; });
     v.querySelectorAll('[data-amt]').forEach(function (t) { t.onchange = function () { if (t.value === '') return; setReceived(rowsOf(t.dataset.amt), Number(t.value)).then(function (ok) { if (ok) toast('Amount saved'); }); }; });
@@ -405,13 +462,13 @@
       return h + '</table>';
     }
     var customs = todo.filter(function (o) { return o.custom_title; });
-    v.innerHTML = grid(todo, 'Shirts to print', 'Paid orders not yet marked printed.') +
+    v.innerHTML = grid(todo, 'Shirts to print', 'Paid orders not yet sent for print.') +
       (customs.length ? '<h2>Custom titles to typeset</h2><table><tr><th>Order</th><th>Size</th><th>Title</th></tr>' + customs.map(function (o) { return '<tr><td>' + esc(o.order_number) + '</td><td>' + esc(SHORT[o.size]) + '</td><td>“' + esc(o.custom_title) + '”</td></tr>'; }).join('') + '</table>' : '') +
       grid(waiting, 'Waiting on payment', 'Ordered but not paid yet. Don\'t print these.') + dropList();
     function dropList() {
       var ready = groups(S.orders).filter(function (g) { return gPaid(g) && gPrinted(g) && !gDelivered(g); });
       var LOCS = ['Homewood', 'East Baltimore', 'Bayview', ''];
-      var h = '<h2>Ready to drop off, by location</h2><p class="muted">Paid and printed, not yet dropped off.</p>';
+      var h = '<h2>Ready to drop off, by location</h2><p class="muted">Paid and sent for print, not yet dropped off.</p>';
       if (!ready.length) return h + '<p class="muted">Nothing.</p>';
       return h + LOCS.map(function (L) {
         var here = ready.filter(function (g) { return gLocation(g) === L; });
@@ -561,7 +618,7 @@
 
   // ---------------- CSV ----------------
   $('csv').addEventListener('click', function () {
-    var cols = ['order_number', 'item_no', 'created_at', 'channel', 'email', 'product_code', 'product_name', 'custom_title', 'size', 'list_price', 'discount_kind', 'discount_off', 'code', 'code_type', 'referrer', 'referral_payout', 'unlock_code', 'total', 'preferred_location', 'paid', 'paid_via', 'payment_ref', 'paid_at', 'amount_received', 'printed', 'delivered', 'referral_paid_out', 'notes', 'archived', 'archived_at'];
+    var cols = ['order_number', 'item_no', 'created_at', 'channel', 'email', 'product_code', 'product_name', 'custom_title', 'size', 'list_price', 'discount_kind', 'discount_off', 'code', 'code_type', 'referrer', 'referral_payout', 'unlock_code', 'total', 'preferred_location', 'paid', 'paid_via', 'payment_ref', 'paid_at', 'amount_received', 'printed', 'sent_for_print_at', 'est_delivery', 'delivered', 'referral_paid_out', 'notes', 'archived', 'archived_at'];
     var lines = [cols.join(',')].concat(S.all.map(function (o) { return cols.map(function (c) { var v = o[c] == null ? '' : String(o[c]); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }));
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
