@@ -130,6 +130,11 @@
     .cart-list .ci-price { white-space: nowrap; }
     .cart-rm { background: none; border: 0; padding: 0; color: #9A1C1C; font-size: 12px; font-weight: 600; letter-spacing: 0; text-decoration: underline; }
     .cart-also { margin: 6px 0 0; font-size: 12px; color: #57606A; }
+    .pay-breakdown { font-size: 14px; margin-bottom: 12px; }
+    .pay-breakdown ul { margin: 0 0 6px; padding-left: 18px; }
+    .pay-breakdown li { margin: 2px 0; }
+    .pay-breakdown .was { color: #57606A; }
+    .pay-breakdown .saved { margin: 4px 0 0; font-weight: 700; color: #1A7F37; }
     /* parody notice popup */
     .notice-veil { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 20, 50, 0.55); }
     .notice-veil[hidden] { display: none; }
@@ -275,6 +280,7 @@
         <div class="pay-option" id="pay-venmo">
           <h4 class="pay-head">Pay with Venmo</h4>
           <p>Send <strong id="pay-total">your total</strong> to <strong>@arcane-affairs</strong>.</p>
+          <div class="pay-breakdown" id="pay-breakdown" hidden></div>
           <p>In the &ldquo;What&rsquo;s this for?&rdquo; field, enter only your order number: <strong><code id="pay-order">—</code></strong></p>
           <div class="pay-copy">
             <button type="button" class="copy-btn" data-copy="order">Copy order number</button>
@@ -336,7 +342,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=29"></script>
+  <script src="script.js?v=30"></script>
   <script src="festive.js?v=1"></script>
 </body>
 </html>

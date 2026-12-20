@@ -551,6 +551,12 @@
     }
     if (items.length > MAX_ITEMS) { showError('Orders are limited to ' + MAX_ITEMS + ' shirts.'); return; }
     submitBtn.disabled = true; submitBtn.textContent = 'PROCESSING…';
+    breakdown = items.map(function (x) {                       // what each shirt costs and why, for the payment screen
+      var p = PRODUCTS.filter(function (q) { return q.code === x.code; })[0];
+      if (!p) return null;
+      var d = bestDiscount(p);
+      return { name: x.title ? '\u201C' + x.title + '\u201D' : p.name, size: x.size, list: listPrice(p), off: d.off, kind: d.kind, price: finalPrice(p) };
+    });
     rpc('place_cart', {
       p_email: $('email').value.trim(),
       p_items: items.map(function (x) { return { product: x.code, size: x.size, custom_title: x.title }; }),
@@ -573,13 +579,35 @@
   // ---------- payment instructions ----------
   var isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
                 (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-  var orderNumber = '';
+  var orderNumber = '', breakdown = [];
+  var SHORT_SIZE = { 'Small (S)': 'S', 'Medium (M)': 'M', 'Large (L)': 'L', 'X-Large (XL)': 'XL', '2X-Large (2XL)': '2XL' };
+  function discountName(kind) {
+    if (kind === 'sale+promo') return 'sale + ' + code.name;
+    if (kind === 'promo') return code.name;
+    if (kind === 'referral') return 'referral code ' + code.name;
+    return kind;
+  }
+  // Shows "list − discount = price" for each shirt and the total saved, so buyers see why the Venmo amount is lower.
+  function showBreakdown(total) {
+    var box = $('pay-breakdown');
+    var lines = breakdown.filter(Boolean), saved = cents(lines.reduce(function (a, x) { return a + x.off; }, 0));
+    var sum = cents(lines.reduce(function (a, x) { return a + x.price; }, 0));
+    if (!lines.length || lines.length !== breakdown.length || !(saved > 0) || Math.abs(sum - total) > 0.005) { box.hidden = true; return; }
+    box.innerHTML = '<ul>' + lines.map(function (x) {
+      var label = esc(x.name) + ', ' + esc(SHORT_SIZE[x.size] || x.size) + ': ';
+      return '<li>' + label + (x.off > 0
+        ? '<span class="was">' + money(x.list, true) + ' \u2212 ' + money(x.off, true) + ' ' + esc(discountName(x.kind)) + ' =</span> <strong>' + money(x.price, true) + '</strong>'
+        : '<strong>' + money(x.price, true) + '</strong>') + '</li>';
+    }).join('') + '</ul><p class="saved">You\u2019re saving ' + money(saved, true) + '.</p>';
+    box.hidden = false;
+  }
 
   function showPayment(r) {
     orderNumber = String(r.order_number || '');
     var total = Number(r.total);
     $('pay-order').textContent = orderNumber || '—';
     if (total > 0) $('pay-total').textContent = money(total, true);
+    showBreakdown(total);
     // On phones, open the Venmo app with recipient, amount and note filled in.
     $('venmo-link').href = 'venmo://paycharge?txn=pay&recipients=' + encodeURIComponent(VENMO_USER) +
       (total > 0 ? '&amount=' + total.toFixed(2) : '') + '&note=' + encodeURIComponent(orderNumber);
