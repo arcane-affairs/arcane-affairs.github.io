@@ -264,12 +264,18 @@
   // ---------------- buyer emails: open a filled-in draft in the shop's Proton Mail ----------------
   var SIGN = 'Office of the Registrar\nWyman School of Auxiliary & Arcane Affairs';
   function longDate(d) { if (!d) return ''; var p = String(d).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
-  // " (originally $25.00, $5.00 off with the sale)" or "" when there was no discount
+  // Sale names by when the order was placed. Add a line here when a new sale starts (newest first).
+  var SALE_NAMES = [['2026-12-26T17:14:00Z', "the New Year's sale"], ['', 'the Christmas sale']];
+  function saleName(x) {
+    var t = new Date(x.created_at || 0).getTime();
+    for (var i = 0; i < SALE_NAMES.length; i++) if (!SALE_NAMES[i][0] || t >= new Date(SALE_NAMES[i][0]).getTime()) return SALE_NAMES[i][1];
+  }
+  // " (originally $25.00, $5.00 off for the Christmas sale)" or "" when there was no discount
   function mailDisc(x) {
     if (!(x.discount_off > 0)) return '';
     var k = x.discount_kind || '', code = x.code ? 'code ' + x.code : 'a promo code';
-    var why = k === 'sale' ? 'the sale' : k === 'sale+promo' ? 'the sale and ' + code : (k === 'promo' || k === 'referral') ? code : '';
-    return ' (originally ' + usd(x.list_price) + ', ' + usd(x.discount_off) + ' off' + (why ? ' with ' + why : '') + ')';
+    var why = k === 'sale' ? ' for ' + saleName(x) : k === 'sale+promo' ? ' for ' + saleName(x) + ' and ' + code : (k === 'promo' || k === 'referral') ? ' with ' + code : '';
+    return ' (originally ' + usd(x.list_price) + ', ' + usd(x.discount_off) + ' off' + why + ')';
   }
   function itemLines(g) {
     return g.map(function (x) { return '- ' + x.product_code + ' ' + x.product_name + (x.custom_title ? ' "' + x.custom_title + '"' : '') + ', ' + (SHORT[x.size] || x.size) + ': ' + usd(x.total) + mailDisc(x); }).join('\n');
