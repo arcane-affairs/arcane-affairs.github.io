@@ -27,6 +27,7 @@
     { code: 'REQ-08', name: 'Center for Advanced Potato Development', img: 'assets/1795815639127_image.png', lines: ['CENTER *for* ADVANCED', 'POTATO DEVELOPMENT'] },
     { code: 'REQ-09', name: 'Dept. of Intergalactic Affairs', img: 'assets/1795817441300_image.png', lines: ['DEPT. *of* INTERGALACTIC', 'AFFAIRS'] },
     { code: 'REQ-10', name: 'Center for Neonatal Geroscience', img: 'assets/1795817376975_image.png', lines: ['CENTER *for* NEONATAL', 'GEROSCIENCE'] },
+    { code: 'REQ-11', name: 'Center for Undivided Awareness', img: 'assets/1795817376975_image.png', lines: ['CENTER *for* UNDIVIDED', 'AWARENESS'] },
     // Featured item: shown in its own section above the catalog (img is a full mockup, no lettering overlay)
     { code: 'REQ-04-SW', name: 'Department of Feline Psychology Crewneck', price: 51, featured: true, garment: 'sweatshirt',
       // pictures in the viewer; for each, the first file that exists is used (zoom: sharper file if there is one)
