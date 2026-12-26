@@ -1,6 +1,6 @@
-/* New Year's decorations: gold and silver bunting, sparkles on the banner, slow confetti.
+/* New Year's decorations: gold and silver bunting, sparkles on the banner, falling snow.
    To remove after the holidays, delete the <script src="festive.js"> line in index.html.
-   The Christmas version (garland, peppermints, snow) is in this file's history. */
+   The Christmas version (garland, peppermints) is in this file's history. */
 (function () {
   var NS = 'http://www.w3.org/2000/svg';
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,35 +48,36 @@
     });
   }
 
-  // ---------- confetti ----------
-  function startConfetti() {
-    if (reduceMotion) return;
+  // ---------- snow ----------
+  function startSnow() {
     var c = document.createElement('canvas');
     c.className = 'snow'; c.setAttribute('aria-hidden', 'true');
     document.body.appendChild(c);
-    var ctx = c.getContext('2d'), bits = [], W, H, dpr = window.devicePixelRatio || 1, colors = [GOLD, PALE, SILVER, NAVY];
-    function bit(anywhere) {
-      return { x: Math.random() * W, y: anywhere ? Math.random() * H : -12, w: 3 + Math.random() * 3, h: 6 + Math.random() * 4, v: 0.4 + Math.random() * 0.8,
-        r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.05, flip: Math.random() * 6.28, vf: 0.02 + Math.random() * 0.04, c: colors[Math.floor(Math.random() * 4)] };
-    }
+    var ctx = c.getContext('2d'), flakes = [], W, H, dpr = window.devicePixelRatio || 1;
     function size() {
       W = window.innerWidth; H = window.innerHeight;
       c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var target = Math.min(60, Math.round(W / 22));
-      while (bits.length < target) bits.push(bit(true));
-      bits.length = target;
+      var target = Math.min(140, Math.round(W / 10));
+      while (flakes.length < target) flakes.push(newFlake(true));
+      flakes.length = target;
+    }
+    function newFlake(anywhere) {
+      return { x: Math.random() * W, y: anywhere ? Math.random() * H : -10, r: 1 + Math.random() * 2.6,
+        v: 0.35 + Math.random() * 0.9, sway: Math.random() * Math.PI * 2, swaySpeed: 0.005 + Math.random() * 0.015,
+        a: 0.45 + Math.random() * 0.45 };
     }
     function frame() {
       ctx.clearRect(0, 0, W, H);
-      for (var i = 0; i < bits.length; i++) {
-        var f = bits[i];
-        f.y += f.v; f.r += f.vr; f.flip += f.vf; f.x += Math.sin(f.flip) * 0.35;
-        if (f.y > H + 12) { bits[i] = bit(false); continue; }
-        ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.r); ctx.scale(1, Math.cos(f.flip));
-        ctx.globalAlpha = 0.7; ctx.fillStyle = f.c; ctx.fillRect(-f.w / 2, -f.h / 2, f.w, f.h); ctx.restore();
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.v; f.sway += f.swaySpeed; f.x += Math.sin(f.sway) * 0.4;
+        if (f.y > H + 10) { flakes[i] = newFlake(false); continue; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(155,178,208,' + f.a + ')';   // pale blue so it shows on white
+        ctx.fill();
       }
-      requestAnimationFrame(frame);
+      if (!reduceMotion) requestAnimationFrame(frame);
     }
     size(); window.addEventListener('resize', size); frame();
   }
@@ -90,7 +91,7 @@
       drawBunting(g);
       var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { drawBunting(g); }, 150); });
     }
-    startConfetti();
+    startSnow();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
