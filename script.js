@@ -323,7 +323,7 @@
       if (p.featured) return '';
       var faded = p.status === 'soldout' && !unlocked[p.code];
       var art = '<div class="tee' + (faded ? ' faded' : '') + '" role="img" aria-label="' + esc('White T-shirt with the ' + p.name + ' design') + '">' +
-        '<img class="tee-img" src="assets/tee-cutout.png" alt=""><div class="tee-art"><img src="' + p.img + '" alt="">' + (p.lines ? artFor(p) : '') + '</div></div>';
+        '<img class="tee-img" src="assets/tee-close.svg" alt=""><div class="tee-art"><img src="' + p.img + '" alt="">' + (p.lines ? artFor(p) : '') + '</div></div>';
       var notify = (p.status === 'soldout' && !unlocked[p.code])
         ? '<div class="notify"><button type="button" class="notify-toggle" data-i="' + i + '">Notify me when restocked</button>' +
           '<form class="notify-form" data-i="' + i + '" hidden novalidate>' +
