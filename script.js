@@ -37,7 +37,13 @@
           zoomImgs: ['assets/feline-crewneck-zoom.jpg', 'assets/feline-crewneck-photo-hires.png'] },
         { label: 'Back design', w: 2240, h: 1919, bg: '#FFFFFF', imgs: ['assets/feline-back-design.png'] }
       ],
-      desc: 'Heather grey crewneck sweatshirt. Front: the department crest. Back: a session in progress.' }
+      desc: 'Heather grey crewneck sweatshirt. Front: the department crest. Back: a session in progress.' },
+    { code: 'REQ-09-SW', name: 'Department of Intergalactic Affairs Crewneck', price: 51, featured: true, garment: 'sweatshirt',
+      views: [
+        { label: 'Front & back', w: 2660, h: 1320, bg: '#D2D2D2', imgs: ['assets/intergalactic-crewneck.jpg'], zoomImgs: ['assets/intergalactic-crewneck-zoom.jpg'] },
+        { label: 'Back design', w: 2400, h: 2036, bg: '#FFFFFF', imgs: ['assets/intergalactic-back-design.png'] }
+      ],
+      desc: 'Heather grey crewneck sweatshirt. Front: the department crest. Back: a strategy meeting.' }
   ];
 
   // =====================================================================
@@ -288,32 +294,36 @@
   }
   function renderFeatured() {
     var box = $('featured'); if (!box) return;
-    var i = -1, p = null;
-    PRODUCTS.forEach(function (q, k) { if (q.featured && q.live && !p) { p = q; i = k; } });   // only once the database lists it
-    if (!p) { box.innerHTML = ''; $('featured-section').hidden = true; $('featured-jump').hidden = true; return; }
-    if (!box.dataset.built) {                    // build the viewer once; later renders only refresh price and button
-      box.dataset.built = '1';
-      box.innerHTML = '<article class="feat"><div class="gal"><div class="gal-stage" role="img"></div>' +
+    var items = [];
+    PRODUCTS.forEach(function (q, k) { if (q.featured && q.live) items.push({ p: q, i: k }); });   // only once the database lists it
+    if (!items.length) { box.innerHTML = ''; box.dataset.built = ''; $('featured-section').hidden = true; $('featured-jump').hidden = true; return; }
+    var key = items.map(function (x) { return x.p.code; }).join();
+    if (box.dataset.built !== key) {             // build the viewers once; later renders only refresh price and button
+      box.dataset.built = key;
+      box.innerHTML = items.map(function (x) { var p = x.p;
+        return '<article class="feat" data-code="' + esc(p.code) + '"><div class="gal"><div class="gal-stage" role="img"></div>' +
         '<div class="gal-thumbs">' + p.views.map(function (v, k) {
           return '<button type="button" class="gal-thumb" data-view="' + k + '" hidden><span class="gal-pic" style="--ar:' + (v.w / v.h).toFixed(4) +
             ';background-color:' + v.bg + '"></span>' + esc(v.label) + '</button>';
         }).join('') + '</div><p class="gal-hint">' + (('ontouchstart' in window) ? 'Tap the picture to zoom; drag to look around.' : 'Hover over the picture to zoom.') + '</p></div>' +
         '<div class="feat-info"><p class="req">' + esc(p.code) + '</p><h3>' + esc(p.name) + '</h3>' +
         '<p class="feat-desc">' + esc(p.desc || '') + '</p><p class="price"></p><div class="feat-add"></div></div></article>';
-      viewer(box, p);
+      }).join('');
+      items.forEach(function (x, n) { viewer(box.children[n], x.p); });
     }
-    box.querySelector('.price').innerHTML = priceHTML(p);
-    box.querySelector('.feat-add').innerHTML = isAvailable(p) ? '<button type="button" class="card-add" data-add="' + i + '">ADD TO CART</button>' : '';
+    items.forEach(function (x, n) {
+      var el = box.children[n];
+      el.querySelector('.price').innerHTML = priceHTML(x.p);
+      el.querySelector('.feat-add').innerHTML = isAvailable(x.p) ? '<button type="button" class="card-add" data-add="' + x.i + '">ADD TO CART</button>' : '';
+    });
   }
   function renderCatalog() {
     renderFeatured();
     catalog.innerHTML = PRODUCTS.map(function (p, i) {
       if (p.featured) return '';
       var faded = p.status === 'soldout' && !unlocked[p.code];
-      var art = p.lines
-        ? '<div style="position:relative;line-height:0' + (faded ? ';opacity:0.55' : '') + '">' +
-          '<img src="' + p.img + '" alt="' + esc(p.code + ' design: ' + p.name) + '" style="opacity:1">' + artFor(p) + '</div>'
-        : '<img src="' + p.img + '" alt="' + esc(p.code + ' design: ' + p.name) + '">';
+      var art = '<div class="tee' + (faded ? ' faded' : '') + '" role="img" aria-label="' + esc('White T-shirt with the ' + p.name + ' design') + '">' +
+        '<img class="tee-img" src="assets/tee-cutout.png" alt=""><div class="tee-art"><img src="' + p.img + '" alt="">' + (p.lines ? artFor(p) : '') + '</div></div>';
       var notify = (p.status === 'soldout' && !unlocked[p.code])
         ? '<div class="notify"><button type="button" class="notify-toggle" data-i="' + i + '">Notify me when restocked</button>' +
           '<form class="notify-form" data-i="' + i + '" hidden novalidate>' +
