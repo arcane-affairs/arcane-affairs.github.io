@@ -15,6 +15,7 @@
   // Catalog artwork. Status and price here are overridden by the database.
   // img: the artwork in assets/ (shield + wordmark; its own lettering is covered).
   // lines: the department lettering, drawn with the lettering rules below (*of* = italic connector).
+  // lead: extra line spacing, where the tail of the f would sit on an A like an accent.
   var PRODUCTS = [
     { code: 'REQ-CUSTOM', name: 'Custom Departmental Designation', img: 'assets/1795815723521_image.png', custom: true, lines: ['[CUSTOM DESIGNATION', 'HERE]'] },
     { code: 'REQ-01', name: 'Institute of Advanced Hippopotamus Studies', img: 'assets/1795815590243_image.png', lines: ['INSTITUTE *of* ADVANCED', 'HIPPOPOTAMUS STUDIES'] },
@@ -28,6 +29,9 @@
     { code: 'REQ-09', name: 'Dept. of Intergalactic Affairs', img: 'assets/1795817441300_image.png', lines: ['DEPT. *of* INTERGALACTIC', 'AFFAIRS'] },
     { code: 'REQ-10', name: 'Center for Neonatal Geroscience', img: 'assets/1795817376975_image.png', lines: ['CENTER *for* NEONATAL', 'GEROSCIENCE'] },
     { code: 'REQ-11', name: 'Center for Undivided Awareness', img: 'assets/1795817376975_image.png', lines: ['CENTER *for* UNDIVIDED', 'AWARENESS'] },
+    { code: 'REQ-12', name: 'Division of Zazazazazaza', img: 'assets/1795817376975_image.png', lead: 1.1, lines: ['DIVISION *of*', 'ZAZAZAZAZAZA'] },
+    { code: 'REQ-13', name: 'Institute of Applied Looksmaxxing', img: 'assets/1795817376975_image.png', lead: 1.1, lines: ['INSTITUTE *of* APPLIED', 'LOOKSMAXXING'] },
+    { code: 'REQ-14', name: 'Office of AI Slop Prevention', img: 'assets/1795817376975_image.png', lines: ['OFFICE *of* AI SLOP', 'PREVENTION'] },
     // Featured item: shown in its own section above the catalog (img is a full mockup, no lettering overlay)
     { code: 'REQ-04-SW', name: 'Department of Feline Psychology Crewneck', price: 51, featured: true, garment: 'sweatshirt',
       // pictures in the viewer; for each, the first file that exists is used (zoom: sharper file if there is one)
@@ -201,8 +205,9 @@
   }
 
   var artCache = {};
+  function fitFor(p) { var P = lFit(p.lines).P; P.pitch *= p.lead || 1; return P; }
   function artFor(p) {
-    if (!artCache[p.code]) artCache[p.code] = lSVG(p.lines, lFit(p.lines).P);
+    if (!artCache[p.code]) artCache[p.code] = lSVG(p.lines, fitFor(p));
     return artCache[p.code];
   }
   // ---------- featured item: photo viewer with front/back views and hover (or tap) zoom ----------
@@ -288,7 +293,7 @@
     }
     if (photo.getAttribute('src') !== EX.blank) photo.src = EX.blank;
     art.style.left = EX.left + '%'; art.style.top = EX.top + '%'; art.style.width = EX.width + '%';
-    art.innerHTML = '<img src="' + p.img + '" alt="">' + lSVG(lines, P || lFit(lines).P);
+    art.innerHTML = '<img src="' + p.img + '" alt="">' + lSVG(lines, P || fitFor(p));
     art.hidden = false;
     photo.alt = 'Example shirt: white crewneck tee printed with the ' + (p.custom ? 'custom' : p.name) + ' design';
   }
